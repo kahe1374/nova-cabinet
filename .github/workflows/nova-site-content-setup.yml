@@ -66,25 +66,10 @@ jobs:
             const extensions=b.allowedFileExtensions||[];
             if(b.enabled!==true||b.fileSecurity!==true||
               !['jpg','jpeg','png','webp'].every(ext=>extensions.includes(ext))||
-              Number(b.maximumFileSize||0)<10485760){
-              throw new Error('Existing NOVA upload bucket is not suitable; refusing to alter file privacy or upload limits.');
+              Number(b.maximumFileSize||0)<5*1024*1024){
+              throw new Error('Existing NOVA upload bucket is not suitable for website images; refusing to change its privacy or upload policy.');
             }
-            const ownerCreate='create("user:'+owner+'")';
-            const permissions=[...(b.permissions||[])];
-            if(!permissions.includes(ownerCreate)){
-              permissions.push(ownerCreate);
-              await request(path,{method:'PUT',body:JSON.stringify({
-                name:b.name,permissions,fileSecurity:true,enabled:true,
-                maximumFileSize:b.maximumFileSize,allowedFileExtensions:extensions,
-                compression:b.compression||'none'
-              })});
-            }
-            const verify=await request(path);
-            if(verify.data.enabled!==true||verify.data.fileSecurity!==true||
-              !(verify.data.permissions||[]).includes(ownerCreate)){
-              throw new Error('Owner-only image upload permission verification failed.');
-            }
-            console.log('Reusing existing private bucket nova-ai-designs; only owner-specific create permission was added. Existing files retain their file-level privacy.');
+            console.log('Existing private image bucket verified; no bucket permissions or privacy settings changed. Uploads use the server-side owner-verified function.');
           }
           async function setFeatureFlag(){
             const path='/functions/nova-admin-api/variables';
