@@ -1,0 +1,94 @@
+name: Prepare NOVA website content editor
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nova-site-content-setup.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Create private content table and owner-upload image bucket
+        env:
+          APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+          APPWRITE_PROJECT_ID: 6afcbe4e002df50df86f
+          APPWRITE_DATABASE_ID: 6afcc05300302d503754
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+          OWNER_ID: 6afdf252002cc39270ab
+        run: |
+          node <<'NODE'
+          const endpoint=process.env.APPWRITE_ENDPOINT;
+          const project=process.env.APPWRITE_PROJECT_ID;
+          const db=encodeURIComponent(process.env.APPWRITE_DATABASE_ID);
+          const key=process.env.APPWRITE_API_KEY;
+          const owner=process.env.OWNER_ID;
+          if(!key||!owner) throw new Error('Required Appwrite configuration is missing.');
+          const headers={'X-Appwrite-Project':project,'X-Appwrite-Key':key,'Content-Type':'application/json'};
+          async function request(path,options={}){
+            const r=await fetch(endpoint+path,{...options,headers:{...headers,...(options.headers||{})}});
+            const data=await r.json().catch(()=>({}));
+            if(!r.ok && !(options.allow404&&r.status===404)) throw new Error('Appwrite HTTP '+r.status+' '+path+' '+JSON.stringify({code:data.code,message:data.message}));
+            return {status:r.status,data};
+          }
+          async function ensureTable(){
+            const path='/tablesdb/'+db+'/tables/site_content';
+            const current=await request(path,{allow404:true});
+            if(current.status===404){
+              await request('/tablesdb/'+db+'/tables',{method:'POST',body:JSON.stringify({tableId:'site_content',name:'NOVA website content',permissions:[],rowSecurity:true,enabled:true})});
+            } else if(current.data.enabled!==true||current.data.rowSecurity!==true||!Array.isArray(current.data.$permissions)||current.data.$permissions.length!==0){
+              throw new Error('Existing site_content table is not private; refusing to change it.');
+            }
+            const columns=[
+              ['varchar',{key:'selector',size:600,required:true}],
+              ['varchar',{key:'kind',size:20,required:true}],
+              ['varchar',{key:'value',size:12000,required:true}],
+              ['datetime',{key:'updated_at',required:true}],
+              ['varchar',{key:'updated_by',size:36,required:true}]
+            ];
+            for(const [type,body] of columns){
+              const p=path+'/columns/'+type;
+              const existing=await request(path+'/columns?limit=100');
+              const found=(existing.data.columns||[]).find(c=>c.key===body.key);
+              if(!found) await request(p,{method:'POST',body:JSON.stringify(body)});
+              else if(found.type!==type) throw new Error('Unexpected type for site_content.'+body.key);
+            }
+            const verify=await request(path);
+            if(verify.data.enabled!==true||verify.data.rowSecurity!==true||(verify.data.$permissions||[]).length!==0) throw new Error('Private site_content table verification failed.');
+          }
+          async function ensureBucket(){
+            const path='/storage/buckets/nova-site-media';
+            const current=await request(path,{allow404:true});
+            if(current.status===404){
+              await request('/storage/buckets',{method:'POST',body:JSON.stringify({
+                bucketId:'nova-site-media',name:'NOVA public website images',
+                permissions:['create("user:'+owner+'")'],
+                fileSecurity:true,enabled:true,maximumFileSize:10485760,
+                allowedFileExtensions:['jpg','jpeg','png','webp']
+              })});
+            } else {
+              const b=current.data;
+              if(b.enabled!==true||b.fileSecurity!==true||!(b.permissions||[]).includes('create("user:'+owner+'")')) throw new Error('Existing nova-site-media bucket is not safely configured; refusing to modify it.');
+            }
+            const verify=await request(path);
+            if(verify.data.enabled!==true||verify.data.fileSecurity!==true||!(verify.data.permissions||[]).includes('create("user:'+owner+'")')) throw new Error('Website image bucket verification failed.');
+          }
+          async function setFeatureFlag(){
+            const path='/functions/nova-admin-api/variables';
+            const vars=await request(path);
+            const existing=(vars.data.variables||[]).find(v=>v.key==='NOVA_SITE_CONTENT_EDIT_ENABLED');
+            if(existing){
+              const id=existing.$id||existing.id||existing.variableId;
+              if(!id) throw new Error('Content editor variable id is unavailable.');
+              await request(path+'/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({key:'NOVA_SITE_CONTENT_EDIT_ENABLED',value:'true',secret:false})});
+            }else{
+              await request(path,{method:'POST',body:JSON.stringify({variableId:'nova-site-content-edit-enabled',key:'NOVA_SITE_CONTENT_EDIT_ENABLED',value:'true',secret:false})});
+            }
+            const verify=await request(path);
+            if(!(verify.data.variables||[]).some(v=>v.key==='NOVA_SITE_CONTENT_EDIT_ENABLED'&&v.value==='true')) throw new Error('Content editor feature flag verification failed.');
+          }
+          (async()=>{await ensureTable();await ensureBucket();await setFeatureFlag();console.log('SITE_CONTENT_TABLE_PRIVATE=true');console.log('SITE_MEDIA_BUCKET_OWNER_UPLOAD_PUBLIC_READ_FILES=true');console.log('SITE_CONTENT_EDIT_ENABLED=true');})().catch(e=>{console.error('SITE_CONTENT_SETUP_FAILED:',e.message);process.exit(1)});
+          NODE
