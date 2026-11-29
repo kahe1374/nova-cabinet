@@ -29,29 +29,7 @@ select{font:inherit;background:#151514;color:var(--text);border:1px solid var(--
 <label for="email">ایمیل مالک</label><input id="email" type="email" value="Vahiiidk74@gmail.com" readonly>
 <button id="send">ارسال کد ورود</button><div id="otpBox" class="hidden"><label for="otp">کد ورود ایمیل</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="verify">تأیید و ورود</button></div>
 <div id="loginStatus" class="status" role="status" aria-live="polite">برای شروع، کد ورود را ارسال کن.</div></section>
-<section id="dashboard" class="hidden">
-<div class="card"><div class="row"><h2>وضعیت اتصال</h2><button id="refresh">به‌روزرسانی همه اطلاعات</button></div><div id="health" class="status">در حال بررسی...</div><p class="notice">مدیریت سفارش‌ها و تعرفه‌ها در این پنل غیرفعال است. فقط ویرایش عکس‌ها و نوشته‌های سایت در دسترس مالک قرار دارد.</p></div>
-<div class="card"><div class="row"><h2>سفارش‌ها</h2><span id="ordersCount" class="muted"></span></div><div class="toolbar"><input id="orderSearch" type="search" placeholder="جست‌وجوی شماره، مشتری یا عنوان"><select id="orderStatusFilter" aria-label="فیلتر وضعیت"><option value="">همه وضعیت‌ها</option></select></div><div id="ordersStatus" class="status">در انتظار دریافت...</div><div id="orders" class="table"></div><section id="orderHistory" class="history-panel hidden" aria-live="polite"><div class="row"><h3 id="historyTitle">سوابق تغییر وضعیت</h3><button id="historyClose" type="button">بستن سوابق</button></div><div id="historyStatus" class="status">برای مشاهده، سوابق یک سفارش را باز کن.</div><div id="historyRows" class="table"></div></section></div>
-<div class="card"><div class="row"><h2>بازیابی فایل ورودی سه درخواست</h2><span class="pill">فقط همین سه درخواست</span></div><p>فایل اصلی JPEG را انتخاب کن. پنل پیش از بارگذاری، مالک فایل و مشخصات هر سه درخواست را بررسی می‌کند. شناسه‌ها و رکوردها حفظ می‌شوند.</p><input id="restoreFile" type="file" accept="image/jpeg,.jpg,.jpeg"><button id="restoreUpload" type="button">بازگردانی تصویر برای سه درخواست قبلی</button><div id="restoreStatus" class="status" role="status" aria-live="polite">هنوز فایلی انتخاب نشده است.</div></div>
-<div class="card"><div class="row"><h2>درخواست‌های طراحی هوشمند</h2><span id="aiCount" class="muted"></span></div><div id="aiStatus" class="status">در انتظار دریافت...</div><div id="ai" class="grid"></div></div>
-
-<div class="card" id="siteContentEditor">
- <div class="row"><h2>ویرایش عکس و نوشته‌های سایت</h2><span class="pill">فقط محتوای سایت</span></div>
- <p>روی «انتخاب از پیش‌نمایش» بزن، سپس عکس یا نوشته موردنظر را انتخاب کن. تغییرات فقط روی همان بخش ذخیره می‌شوند؛ سفارش‌ها و طراحی سه‌بعدی دست‌نخورده می‌مانند.</p>
- <div class="row"><button id="pickSiteElement" type="button">انتخاب از پیش‌نمایش</button><span id="pickedSiteElement" class="muted">هنوز بخشی انتخاب نشده است.</span></div>
- <iframe id="sitePreview" title="پیش‌نمایش سبک سایت برای انتخاب بخش" src="about:blank" data-src="/?nova-editor-preview=1" loading="lazy" style="width:100%;height:62vh;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:12px"></iframe>
- <div class="grid" style="margin-top:14px">
-  <div><label for="siteEditKind">نوع ویرایش</label><select id="siteEditKind"><option value="text">متن</option><option value="image">عکس</option></select></div>
-  <div><label for="siteEditFile">انتخاب عکس جدید</label><input id="siteEditFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
- </div>
- <label for="siteEditValue">متن جدید یا نشانی عکس</label><textarea id="siteEditValue" rows="3" placeholder="متن جدید را بنویس یا برای عکس، فایل انتخاب کن."></textarea>
- <button id="saveSiteEdit" type="button">ذخیره تغییر در سایت</button>
- <div id="siteEditStatus" class="status" role="status" aria-live="polite">برای شروع، یک بخش از پیش‌نمایش انتخاب کن.</div>
- <h3>تغییرهای ذخیره‌شده</h3><div id="siteEditList" class="grid"></div>
-</div>
-
-<div class="card"><div class="row"><h2>تعرفه‌های طراحی</h2><span id="pricingCount" class="muted"></span></div><div id="pricingStatus" class="status">در انتظار دریافت...</div><div id="pricing" class="grid"></div></div>
-</section></main>
+<section id="login" class="card"><h2>ورود مالک</h2><p>کد یک‌بارمصرف فقط به ایمیل تأییدشده مالک ارسال می‌شود.</p><label for="email">ایمیل مالک</label><input id="email" type="email" value="Vahiiidk74@gmail.com" readonly><button id="send">ارسال کد ورود</button><div id="otpBox" class="hidden"><label for="otp">کد ورود ایمیل</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="verify">تأیید و ورود</button></div><div id="loginStatus" class="status" role="status" aria-live="polite">برای شروع، کد ورود را ارسال کن.</div></section></main>
 <script type="module">
 import { Client, Account, Functions, Storage, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm';
 const ENDPOINT='https://fra.cloud.appwrite.io/v1', PROJECT='6afcbe4e002df50df86f', FUNCTION='nova-admin-api', OWNER='vahiiidk74@gmail.com';
@@ -190,8 +168,7 @@ async function load(){
  }catch(e){say('health','خطا: '+e.message);throw e;}
  finally{$('refresh').disabled=false;}
 }
-function showDashboard(){ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');}
-async function verifyOwner(){const u=await account.get();if(u.email?.toLowerCase()!==OWNER||u.emailVerification!==true)throw new Error('این حساب مالک تأییدشده نیست.');ownerUserId=u.$id;showDashboard();await load();}
+async function verifyOwner(){const u=await account.get();if(u.email?.toLowerCase()!==OWNER||u.emailVerification!==true)throw new Error('این حساب مالک تأییدشده نیست.');location.replace('/?nova-edit=1');}
 $('send').onclick=async()=>{const b=$('send');b.disabled=true;try{try{const current=await account.get();if(current.email?.toLowerCase()===OWNER&&current.emailVerification===true){await verifyOwner();return;}await account.deleteSession({sessionId:'current'});}catch(e){if(!(Number(e?.code)===401||e?.type==='user_unauthorized'||e?.type==='general_unauthorized'))throw e;}const t=await account.createEmailToken({userId:'unique()',email:OWNER});pendingUserId=t.userId;$('otpBox').classList.remove('hidden');say('loginStatus','کد ورود به ایمیل مالک ارسال شد.')}catch(e){say('loginStatus','ارسال کد ناموفق بود: '+(e.message||String(e)))}finally{b.disabled=false;}};
 $('verify').onclick=async()=>{const b=$('verify');b.disabled=true;try{if(!pendingUserId)throw new Error('ابتدا کد ورود را درخواست کن.');await account.createSession({userId:pendingUserId,secret:$('otp').value.trim()});await verifyOwner();}catch(e){say('loginStatus','ورود یا دریافت اطلاعات انجام نشد: '+(e.message||String(e)))}finally{b.disabled=false;}};
 $('historyClose').onclick=()=> $('orderHistory').classList.add('hidden');
