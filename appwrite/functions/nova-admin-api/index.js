@@ -682,8 +682,10 @@ export default async ({ req, res, log, error }) => {
     let body = {};
     try {
       const rawBody = typeof req.body === 'string' ? (req.body || '{}') : JSON.stringify(req.body || {});
-      if (new TextEncoder().encode(rawBody).byteLength > (body.action === 'upload_site_image' ? 8 * 1024 * 1024 : 16384)) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
+      const rawBodySize = new TextEncoder().encode(rawBody).byteLength;
+      if (rawBodySize > 8 * 1024 * 1024) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
       body = typeof req.body === 'string' ? JSON.parse(rawBody) : (req.body || {});
+      if (rawBodySize > (body.action === 'upload_site_image' ? 8 * 1024 * 1024 : 16384)) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return reply(res, { ok: false, code: 'INVALID_REQUEST_BODY' }, 400, responseHeaders);
       }
