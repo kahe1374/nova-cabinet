@@ -2532,6 +2532,33 @@ header,.site-header,.navbar,nav[aria-label]{
 }
 .hero.hero-v3{background:transparent!important}
 </style>
+
+<style id="nova-live-marble-fix">
+html, body { min-height:100%; background:#050506 !important; }
+body {
+  background-color:#050506 !important;
+  background-image:
+    radial-gradient(ellipse at 18% 22%, rgba(255,255,255,.075), transparent 38%),
+    radial-gradient(ellipse at 82% 72%, rgba(176,126,69,.075), transparent 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 1000'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-40 160 C100 110 150 220 270 170 S470 70 590 135 S780 235 910 160 S1120 75 1240 135 S1370 190 1450 150' stroke='%238b653d' stroke-width='5' opacity='.23'/%3E%3Cpath d='M-30 160 C100 110 150 220 270 170 S470 70 590 135 S780 235 910 160 S1120 75 1240 135 S1370 190 1450 150' stroke='%23c9a16a' stroke-width='1.5' opacity='.8'/%3E%3Cpath d='M-40 610 C100 550 170 680 310 615 S510 500 650 570 S840 700 980 625 S1180 505 1320 575 S1400 630 1450 610' stroke='%238b653d' stroke-width='5' opacity='.2'/%3E%3Cpath d='M-40 610 C100 550 170 680 310 615 S510 500 650 570 S840 700 980 625 S1180 505 1320 575 S1400 630 1450 610' stroke='%23c9a16a' stroke-width='1.4' opacity='.75'/%3E%3Cpath d='M280 -30 C230 100 350 180 290 310 S220 500 310 620 S400 800 320 1030' stroke='%23b78b55' stroke-width='1.4' opacity='.5'/%3E%3Cpath d='M1080 -30 C1010 100 1120 190 1050 330 S980 510 1070 640 S1160 820 1080 1030' stroke='%23b78b55' stroke-width='1.4' opacity='.48'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-size:cover,cover,cover !important;
+  background-position:center,center,center !important;
+  background-repeat:no-repeat !important;
+  background-attachment:fixed !important;
+  color:#f1eee8 !important;
+}
+body:before, body:after { content:none !important; display:none !important; }
+header, .site-header, .navbar, nav[aria-label] {
+  background:rgba(5,5,6,.72) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(140%) !important;
+  backdrop-filter:blur(18px) saturate(140%) !important;
+  border-bottom:1px solid rgba(201,161,106,.2) !important;
+}
+.hero, .hero.hero-v3, .hero-bg, #nova-scroll-story, .section, .collections, .showcase,
+.detail-band, .process, .contact, #nova-inspiration-gallery {
+  background-color:transparent !important;
+}
+</style>
 </head>
 <body>
 <div class="progress" id="progress"></div><div class="grain"></div>
@@ -3266,20 +3293,3 @@ header, .site-header, .navbar, nav[aria-label] {
 
 
 </body></html>
-
-
-/* NOVA COLOR SPECTRUM EXPANSION — richer, clearly shifting ambient hues */
-body:before{
- background:
-  radial-gradient(ellipse at 14% 18%,
-   hsla(calc(28 + var(--nova-scroll-tone)*118),58%,62%,.23),transparent 43%),
-  radial-gradient(ellipse at 88% 72%,
-   hsla(calc(194 + var(--nova-scroll-tone)*112),52%,57%,.20),transparent 48%),
-  radial-gradient(ellipse at 52% 108%,
-   hsla(calc(292 + var(--nova-scroll-tone)*74),44%,52%,.13),transparent 48%),
-  linear-gradient(132deg,
-   hsl(calc(26 + var(--nova-scroll-tone)*118),24%,calc(11% + var(--nova-scroll-tone)*7%)),
-   hsl(calc(48 + var(--nova-scroll-tone)*104),22%,calc(16% + var(--nova-scroll-tone)*8%)) 48%,
-   hsl(calc(202 + var(--nova-scroll-tone)*112),23%,calc(12% + var(--nova-scroll-tone)*7%)))!important;
- transition:background 1.35s cubic-bezier(.22,.72,.2,1)!important;
-}
