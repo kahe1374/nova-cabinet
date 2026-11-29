@@ -280,8 +280,8 @@ $('saveSiteEdit').onclick=async()=>{
  try{
   if(kind==='image'&&file){
    say('siteEditStatus','در حال بارگذاری عکس...');
-   const uploaded=await storage.createFile('nova-site-media',ID.unique(),file,[Permission.read(Role.any()),Permission.update(Role.user(ownerUserId)),Permission.delete(Role.user(ownerUserId))]);
-   value=storage.getFileView('nova-site-media',uploaded.$id).href;
+   const uploaded=await storage.createFile('nova-ai-designs',ID.unique(),file,[Permission.read(Role.any()),Permission.update(Role.user(ownerUserId)),Permission.delete(Role.user(ownerUserId))]);
+   value=storage.getFileView('nova-ai-designs',uploaded.$id).href;
   }
   if(kind==='image'&&!value)throw new Error('یک عکس جدید انتخاب کن یا نشانی عکس را وارد کن.');
   say('siteEditStatus','در حال ذخیره تغییر...');
