@@ -31,276 +31,33 @@ select{font:inherit;background:#151514;color:var(--text);border:1px solid var(--
 <div id="loginStatus" class="status" role="status" aria-live="polite">برای شروع، کد ورود را ارسال کن.</div></section>
 <section id="login" class="card"><h2>ورود مالک</h2><p>کد یک‌بارمصرف فقط به ایمیل تأییدشده مالک ارسال می‌شود.</p><label for="email">ایمیل مالک</label><input id="email" type="email" value="Vahiiidk74@gmail.com" readonly><button id="send">ارسال کد ورود</button><div id="otpBox" class="hidden"><label for="otp">کد ورود ایمیل</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="verify">تأیید و ورود</button></div><div id="loginStatus" class="status" role="status" aria-live="polite">برای شروع، کد ورود را ارسال کن.</div></section></main>
 <script type="module">
-import { Client, Account, Functions, Storage, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm';
-const ENDPOINT='https://fra.cloud.appwrite.io/v1', PROJECT='6afcbe4e002df50df86f', FUNCTION='nova-admin-api', OWNER='vahiiidk74@gmail.com';
-const client=new Client().setEndpoint(ENDPOINT).setProject(PROJECT), account=new Account(client), functions=new Functions(client), storage=new Storage(client);
-const $=id=>document.getElementById(id);let pendingUserId='',ownerUserId='',ordersCache=[],assigneesCache=[],adminCanWrite=false,adminCanAssign=false,selectedSiteElement=null,siteContentCache=[];
-const orderLabels={new:'جدید',under_review:'در حال بررسی',awaiting_quote_approval:'در انتظار تأیید پیش‌فاکتور',awaiting_payment:'در انتظار پرداخت',approved_for_production:'تأیید تولید',in_production:'در حال تولید',quality_control:'کنترل کیفیت',ready_for_delivery:'آماده تحویل',delivered:'تحویل شده',completed:'تکمیل شده',cancelled:'لغو شده'};
-const aiLabels={awaiting_payment:'در انتظار پرداخت',queued:'در صف طراحی',processing:'در حال طراحی',preview_ready:'پیش‌نمایش آماده',revision_requested:'درخواست اصلاح',completed:'تکمیل شده',cancelled:'لغو شده'};
-const payLabels={pending:'در انتظار پرداخت',paid:'پرداخت شده',refunded:'عودت وجه'};
-function say(id,msg){$(id).textContent=msg}
-function node(tag,content,cls){const el=document.createElement(tag);if(content!==undefined)el.textContent=content;if(cls)el.className=cls;return el}
-function cell(row,label,key){const d=node('div');d.append(node('strong',label+': '),document.createTextNode(row[key]??'—'));return d}
-async function api(action,parameters={}){
- let result;
- try{result=await functions.createExecution({functionId:FUNCTION,body:JSON.stringify({action,...parameters}),async:false,method:'POST'});}
- catch(e){throw new Error('ارتباط با تابع برقرار نشد: '+(e?.message||String(e)));}
- let data={};try{data=JSON.parse(result.responseBody||'{}')}catch{throw new Error('پاسخ API قابل خواندن نیست.')}
- const status=Number(result.responseStatusCode||0);
- if(status<200||status>=300||data.ok!==true){
-  const raw=String(result.responseBody||'').trim().slice(0,500);
-  const details=[data.code||'',result.status?'execution='+result.status:'',result.$id?'execution_id='+result.$id:'',raw?'response='+raw:''].filter(Boolean);
-  throw new Error('خطای API ('+status+'): '+(details.join(' | ')||'درخواست ناموفق'));
- }
- return data;
+import { Client, Account, Functions } from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm';
+const ENDPOINT='https://fra.cloud.appwrite.io/v1',PROJECT='6afcbe4e002df50df86f',FUNCTION='nova-admin-api',OWNER='vahiiidk74@gmail.com';
+const client=new Client().setEndpoint(ENDPOINT).setProject(PROJECT),account=new Account(client),functions=new Functions(client);
+const $=id=>document.getElementById(id);let pendingUserId='';
+function say(message){$('loginStatus').textContent=message;}
+async function verifyOwner(){
+ const user=await account.get();
+ if(user.email?.toLowerCase()!==OWNER||user.emailVerification!==true)throw new Error('این حساب مالک تأییدشده نیست.');
+ location.replace('/?nova-edit=1');
 }
-function renderOrders(){
- const query=$('orderSearch').value.trim().toLocaleLowerCase('fa'),filter=$('orderStatusFilter').value;
- const rows=ordersCache.filter(r=>{const c=r.customer||{};const hay=[r.order_number,r.title,r.description,c.full_name,c.mobile].filter(Boolean).join(' ').toLocaleLowerCase('fa');return(!query||hay.includes(query))&&(!filter||r.status===filter)});
- $('orders').replaceChildren();$('ordersCount').textContent=rows.length+' از '+ordersCache.length;
- if(!rows.length){$('orders').append(node('div',ordersCache.length?'موردی با این جست‌وجو یا فیلتر پیدا نشد.':'هنوز سفارشی در Appwrite ثبت نشده است.','empty'));return;}
- const table=node('table'),thead=node('thead'),hr=node('tr');for(const h of ['شماره سفارش','مشتری / تماس','شرح درخواست','نوع','وضعیت','تاریخ ثبت','مدیریت وضعیت','مسئول سفارش','سوابق'])hr.append(node('th',h));thead.append(hr);table.append(thead);
- const tbody=node('tbody');for(const r of rows){const tr=node('tr'),c=r.customer||{};const vals=[r.order_number||'—',[c.full_name,c.mobile].filter(Boolean).join(' · ')||'—',r.title||r.description||'—',r.order_type==='workshop_service'?'خدمات کارگاهی':'کابینت و دکوراسیون',orderLabels[r.status]||r.status||'—',r.created_at?new Date(r.created_at).toLocaleString('fa-IR'):'—'];for(const v of vals)tr.append(node('td',String(v)));
-  const assignCell=node('td');
-  const assigneeSelect=node('select');assigneeSelect.setAttribute('aria-label','مسئول سفارش');
-  assigneeSelect.append(new Option('بدون مسئول',''));
-  for(const person of assigneesCache)assigneeSelect.append(new Option(person.full_name+' · '+(person.role==='factory_manager'?'مدیر کارگاه':'مدیر'),person.$id));
-  assigneeSelect.value=r.assigned_user_id||'';
-  assigneeSelect.disabled=!adminCanAssign;
-  const assignButton=node('button','ثبت مسئول');assignButton.disabled=!adminCanAssign;
-  assignButton.title=adminCanAssign?'ثبت مسئول سفارش و ثبت رویداد مدیریتی':'ثبت تخصیص تا خروج سرور از حالت فقط‌خواندنی غیرفعال است';
-  assignButton.addEventListener('click',async()=>{
-   if(!adminCanAssign||!r.$id)return;
-   const selected=assigneeSelect.value||null;
-   const current=r.assigned_user_id||null;
-   if(selected===current)return;
-   const selectedName=assigneesCache.find(person=>person.$id===selected)?.full_name||'بدون مسئول';
-   if(!confirm('مسئول سفارش '+(r.order_number||'')+' به «'+selectedName+'» تغییر کند؟'))return;
-   assignButton.disabled=true;
-   try{await api('assign_order',{order_id:r.$id,assigned_user_id:selected});say('ordersStatus','مسئول سفارش ثبت شد؛ در حال تازه‌سازی...');await load();}
-   catch(e){say('ordersStatus','تخصیص سفارش انجام نشد: '+e.message);assignButton.disabled=false;}
-  });
-  assignCell.append(assigneeSelect,assignButton);tr.append(assignCell);
-  const historyCell=node('td');
-  const historyButton=node('button','مشاهده سوابق');historyButton.type='button';
-  historyButton.addEventListener('click',()=>showOrderHistory(r));
-  historyCell.append(historyButton);tr.append(historyCell);
-  const actionCell=node('td');
-  const statusSelect=node('select');statusSelect.setAttribute('aria-label','وضعیت جدید سفارش');
-  for(const [key,label] of Object.entries(orderLabels))statusSelect.append(new Option(label,key));
-  statusSelect.value=r.status||'new';statusSelect.disabled=!adminCanWrite;
-  const noteInput=node('input');noteInput.type='text';noteInput.maxLength=2000;noteInput.placeholder='یادداشت مدیر (اختیاری)';noteInput.disabled=!adminCanWrite;
-  const save=node('button','ثبت وضعیت');save.disabled=!adminCanWrite;save.title=adminCanWrite?'ثبت تغییر وضعیت و نگهداری سابقه':'سرور در حالت فقط‌خواندنی است';
-  save.addEventListener('click',async()=>{
-   if(!adminCanWrite||!r.$id)return;
-   if(!confirm('وضعیت سفارش '+(r.order_number||'')+' تغییر کند؟'))return;
-   save.disabled=true;
-   try{await api('update_order_status',{order_id:r.$id,status:statusSelect.value,note:noteInput.value.trim()});say('ordersStatus','وضعیت سفارش ثبت شد؛ در حال تازه‌سازی اطلاعات...');await load();}
-   catch(e){say('ordersStatus','تغییر وضعیت انجام نشد: '+e.message);save.disabled=false;}
-  });
-  actionCell.append(statusSelect,noteInput,save);tr.append(actionCell);tbody.append(tr);}table.append(tbody);$('orders').append(table);
-}
-async function showOrderHistory(order){
- const panel=$('orderHistory');panel.classList.remove('hidden');
- $('historyTitle').textContent='سوابق سفارش '+(order.order_number||'');
- say('historyStatus','در حال دریافت سوابق...');
- $('historyRows').replaceChildren();
+$('send').onclick=async()=>{
+ const button=$('send');button.disabled=true;
  try{
-  const result=await api('list_order_status_history',{order_id:order.$id});
-  const rows=result.rows||[];
-  if(!rows.length){say('historyStatus','برای این سفارش هنوز سابقه‌ای ثبت نشده است.');return;}
-  say('historyStatus',rows.length+' تغییر وضعیت ثبت شده است.');
-  const table=node('table'),head=node('thead'),hr=node('tr');
-  for(const label of ['وضعیت قبلی','وضعیت جدید','تاریخ و ساعت','شناسه مدیر','یادداشت مدیر'])hr.append(node('th',label));
-  head.append(hr);table.append(head);
-  const body=node('tbody');
-  for(const item of rows){
-   const tr=node('tr');
-   const values=[orderLabels[item.old_status]||item.old_status||'—',orderLabels[item.new_status]||item.new_status||'—',item.changed_at?new Date(item.changed_at).toLocaleString('fa-IR'):'—',item.changed_by||'ثبت عمومی / نامشخص',item.note||'—'];
-   for(const value of values)tr.append(node('td',String(value)));
-   body.append(tr);
-  }
-  table.append(body);$('historyRows').append(table);
- }catch(e){say('historyStatus','دریافت سوابق ناموفق بود: '+e.message);}
-}
-function renderAI(rows){
- $('ai').replaceChildren();$('aiCount').textContent=rows.length+' درخواست';
- if(!rows.length){$('ai').append(node('div','درخواستی در Appwrite ثبت نشده است.','empty'));return;}
- for(const r of rows){
-  const card=node('div',undefined,'item');
-  card.append(cell(r,'کد پیگیری','request_number'),cell(r,'نام','full_name'),cell(r,'موبایل','mobile'),cell(r,'سبک','style'),cell(r,'حالت طراحی','design_mode'),cell(r,'وضعیت','status'),cell(r,'پرداخت','payment_status'),cell(r,'فایل ورودی','original_file_name'),cell(r,'قیمت پیشنهادی','quoted_price_toman'));
-  const fileAction=node('div',undefined,'file-access');
-  const fileButton=node('button',r.file_key?'ایجاد لینک موقت فایل':'فایل ورودی ثبت نشده است');
-  fileButton.type='button';fileButton.disabled=!r.file_key||!r.$id;
-  fileButton.title='لینک مشاهده و دریافت فایل فقط ۵ دقیقه اعتبار دارد';
-  const fileLinks=node('div',undefined,'file-links');
-  fileButton.addEventListener('click',async()=>{
-   fileButton.disabled=true;fileLinks.replaceChildren();say('aiStatus','در حال آماده‌سازی دسترسی موقت فایل '+(r.request_number||'')+'...');
-   try{
-    const access=await api('get_ai_request_file_access',{request_id:r.$id});
-    const view=node('a','مشاهده فایل');view.href=access.view_url;view.target='_blank';view.rel='noopener noreferrer';
-    const download=node('a','دریافت فایل');download.href=access.download_url;download.rel='noopener noreferrer';download.download=r.original_file_name||'NOVA-upload';
-    const expiry=node('span','اعتبار لینک تا '+new Date(access.expires_at).toLocaleTimeString('fa-IR'));
-    fileLinks.append(view,download,expiry);
-    say('aiStatus','لینک موقت فایل '+(r.request_number||'')+' آماده شد؛ اعتبار آن ۵ دقیقه است.');
-   }catch(e){
-    fileLinks.append(node('span','آماده‌سازی لینک ناموفق بود: '+e.message,'muted'));
-    say('aiStatus','دریافت فایل ناموفق بود: '+e.message);
-   }finally{fileButton.disabled=false;}
-  });
-  fileAction.append(fileButton,fileLinks);card.append(fileAction);$('ai').append(card);
- }
-}
-function renderPricing(rows){
- $('pricing').replaceChildren();$('pricingCount').textContent=rows.length+' تعرفه';
- if(!rows.length){$('pricing').append(node('div','تعرفه‌ای در Appwrite ثبت نشده است.','empty'));return;}
- for(const r of rows){const card=node('div',undefined,'item');card.append(cell(r,'سبک','style_label'),cell(r,'کد سبک','style_key'),cell(r,'قیمت پایه (تومان)','base_price_toman'));$('pricing').append(card);}
-}
-async function load(){
- $('refresh').disabled=true;
- say('health','در حال بررسی دسترسی مالک و محتوای سایت...');
- try{
-  const h=await api('health');
-  if(typeof h.readOnly!=='boolean')throw new Error('وضعیت مجوزهای سرور مشخص نیست.');
-  adminCanWrite=false;adminCanAssign=false;
-  say('health','اتصال برقرار است؛ مالک تأیید شد. این پنل فقط برای ویرایش عکس‌ها و نوشته‌های سایت فعال است؛ سفارش‌ها و اطلاعات طراحی قبلی تغییر نمی‌کنند.');
-  await loadSiteContent();
- }catch(e){say('health','خطا: '+e.message);throw e;}
- finally{$('refresh').disabled=false;}
-}
-async function verifyOwner(){const u=await account.get();if(u.email?.toLowerCase()!==OWNER||u.emailVerification!==true)throw new Error('این حساب مالک تأییدشده نیست.');location.replace('/?nova-edit=1');}
-$('send').onclick=async()=>{const b=$('send');b.disabled=true;try{try{const current=await account.get();if(current.email?.toLowerCase()===OWNER&&current.emailVerification===true){await verifyOwner();return;}await account.deleteSession({sessionId:'current'});}catch(e){if(!(Number(e?.code)===401||e?.type==='user_unauthorized'||e?.type==='general_unauthorized'))throw e;}const t=await account.createEmailToken({userId:'unique()',email:OWNER});pendingUserId=t.userId;$('otpBox').classList.remove('hidden');say('loginStatus','کد ورود به ایمیل مالک ارسال شد.')}catch(e){say('loginStatus','ارسال کد ناموفق بود: '+(e.message||String(e)))}finally{b.disabled=false;}};
-$('verify').onclick=async()=>{const b=$('verify');b.disabled=true;try{if(!pendingUserId)throw new Error('ابتدا کد ورود را درخواست کن.');await account.createSession({userId:pendingUserId,secret:$('otp').value.trim()});await verifyOwner();}catch(e){say('loginStatus','ورود یا دریافت اطلاعات انجام نشد: '+(e.message||String(e)))}finally{b.disabled=false;}};
-$('historyClose').onclick=()=> $('orderHistory').classList.add('hidden');
-
-function selectorFor(el){
- if(el.id)return '#'+CSS.escape(el.id);
- const parts=[];let cur=el;const root=el.ownerDocument.body;
- while(cur&&cur.nodeType===1&&cur!==root){
-  let part=cur.tagName.toLowerCase();
-  if(cur.parentElement){const same=[...cur.parentElement.children].filter(x=>x.tagName===cur.tagName);if(same.length>1)part+=':nth-of-type('+(same.indexOf(cur)+1)+')';}
-  parts.unshift(part);cur=cur.parentElement;
- }
- return 'body>'+parts.join('>');
-}
-function setPicked(el){
- selectedSiteElement=el;
- const isImage=el.tagName==='IMG';
- $('siteEditKind').value=isImage?'image':'text';
- $('siteEditValue').value=isImage?(el.currentSrc||el.src||''):(el.innerText||el.textContent||'').trim();
- $('pickedSiteElement').textContent=selectorFor(el);
- $('siteEditStatus').textContent=isImage?'عکس انتخاب شد؛ فایل جدید را انتخاب کن.':'نوشته انتخاب شد؛ متن جدید را وارد کن.';
-}
-function attachSitePicker(){
- const frame=$('sitePreview');
- try{
-  const doc=frame.contentDocument;
-  if(!doc)return;
-  doc.addEventListener('click',event=>{
-   if(!$('pickSiteElement').dataset.active)return;
-   let el=event.target;
-   if(el.tagName!=='IMG'){
-    el=el.closest('h1,h2,h3,h4,p,span,a,button,li,label');
-    if(!el||el.children.length)return;
-   }
-   if(el.tagName==='IMG'||el.matches('h1,h2,h3,h4,p,span,a,button,li,label')){
-    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-    setPicked(el);
-    $('pickSiteElement').dataset.active='';
-    $('pickSiteElement').textContent='انتخاب از پیش‌نمایش';
-    $('siteEditStatus').textContent='بخش انتخاب شد. تغییر را وارد و ذخیره کن.';
-   }
-  },true);
- }catch(e){say('siteEditStatus','امکان انتخاب از پیش‌نمایش فراهم نشد: '+e.message);}
-}
-async function loadSiteContent(){
- try{
-  const result=await api('get_site_content');
-  siteContentCache=result.rows||[];
-  renderSiteContentList();
- }catch(e){say('siteEditStatus','دریافت فهرست تغییرها ناموفق بود: '+e.message);}
-}
-function renderSiteContentList(){
- const host=$('siteEditList');if(!host)return;host.replaceChildren();
- if(!siteContentCache.length){host.append(node('div','هنوز تغییری ذخیره نشده است.','empty'));return;}
- for(const row of siteContentCache){
-  const card=node('div',undefined,'item');
-  card.append(node('strong',row.kind==='image'?'عکس':'متن'),node('div',row.selector,'muted'),node('div',row.kind==='image'?'تصویر ذخیره‌شده':row.value));
-  const edit=node('button','ویرایش این مورد');edit.type='button';
-  edit.onclick=()=>{$('pickedSiteElement').textContent=row.selector;$('siteEditKind').value=row.kind;$('siteEditValue').value=row.kind==='text'?row.value:'';$('siteEditFile').value='';selectedSiteElement=null;say('siteEditStatus','مورد ذخیره‌شده انتخاب شد. برای جایگزینی عکس، فایل جدید انتخاب کن.');};
-  card.append(edit);host.append(card);
- }
-}
-$('sitePreview').addEventListener('load',attachSitePicker);
-$('pickSiteElement').onclick=()=>{
- const frame=$('sitePreview');
- if(frame.getAttribute('src')==='about:blank'){
-  frame.setAttribute('src',frame.dataset.src||'/?nova-editor-preview=1');
-  say('siteEditStatus','در حال بارگذاری پیش‌نمایش سبک... چند لحظه صبر کن و دوباره «انتخاب از پیش‌نمایش» را بزن.');
-  return;
- }
- try{if(!frame.contentDocument||frame.contentDocument.readyState==='loading')throw new Error('پیش‌نمایش هنوز بارگذاری نشده است.');}
- catch(e){say('siteEditStatus',e.message);return;}
- $('pickSiteElement').dataset.active='1';$('pickSiteElement').textContent='حالا روی عکس یا نوشته در پیش‌نمایش بزن';
- say('siteEditStatus','روی عکس یا نوشته دلخواه در پیش‌نمایش کلیک کن.');
-};
-$('siteEditKind').onchange=()=>{if($('siteEditKind').value==='image')$('siteEditValue').placeholder='فایل عکس را انتخاب کن یا نشانی عکس را وارد کن.';else $('siteEditValue').placeholder='متن جدید را بنویس.';};
-$('saveSiteEdit').onclick=async()=>{
- const selector=$('pickedSiteElement').textContent.trim();
- let kind=$('siteEditKind').value,value=$('siteEditValue').value.trim(),file=$('siteEditFile').files?.[0];
- if(!selector||selector==='هنوز بخشی انتخاب نشده است.'){say('siteEditStatus','اول یک بخش از پیش‌نمایش را انتخاب کن.');return;}
- if(kind==='image'&&file){
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){say('siteEditStatus','عکس باید JPG، PNG یا WebP و حداکثر ۵ مگابایت باشد.');return;}
- }
- if(kind==='text'&&!value){say('siteEditStatus','متن جدید را وارد کن.');return;}
- const button=$('saveSiteEdit');button.disabled=true;
- try{
-  if(kind==='image'&&file){
-   say('siteEditStatus','در حال بارگذاری عکس...');
-   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('خواندن فایل عکس ناموفق بود.'));reader.readAsDataURL(file);});
-   const uploaded=await api('upload_site_image',{file_name:file.name,mime_type:file.type,file_base64:base64});
-   value=uploaded.file_url;
-  }
-  if(kind==='image'&&!value)throw new Error('یک عکس جدید انتخاب کن یا نشانی عکس را وارد کن.');
-  say('siteEditStatus','در حال ذخیره تغییر...');
-  await api('save_site_content',{selector,kind,value});
-  if(selectedSiteElement){
-   if(kind==='text')selectedSiteElement.textContent=value;
-   else if(selectedSiteElement.tagName==='IMG'){selectedSiteElement.src=value;selectedSiteElement.removeAttribute('srcset');}
-  }
-  $('siteEditFile').value='';await loadSiteContent();
-  say('siteEditStatus','تغییر ذخیره شد. سایت را در یک زبانه جدید تازه‌سازی کن تا نتیجه را ببینی.');
- }catch(e){say('siteEditStatus','ذخیره انجام نشد: '+e.message);}
+  try{await verifyOwner();return;}catch(e){if(!(Number(e?.code)===401||e?.type==='user_unauthorized'||e?.type==='general_unauthorized'))throw e;}
+  const token=await account.createEmailToken({userId:'unique()',email:OWNER});
+  pendingUserId=token.userId;$('otpBox').classList.remove('hidden');say('کد ورود به ایمیل مالک ارسال شد.');
+ }catch(e){say('ارسال کد ناموفق بود: '+(e.message||String(e)));}
  finally{button.disabled=false;}
 };
-
-$('refresh').onclick=()=>load().catch(()=>{});
-$('restoreUpload').onclick=async()=>{
- const button=$('restoreUpload'),file=$('restoreFile').files?.[0];
- if(!file){say('restoreStatus','ابتدا فایل JPEG را انتخاب کن.');return;}
- if(file.type!=='image/jpeg'||file.size!==201389){say('restoreStatus','فایل انتخابی با فایل اصلی مطابقت ندارد؛ باید JPEG با حجم دقیق ۲۰۱٬۳۸۹ بایت باشد.');return;}
- let ids=[];try{ids=JSON.parse(button.dataset.requestIds||'[]')}catch{}
- if(ids.length!==3){say('restoreStatus','سه درخواست معتبر شناسایی نشدند.');return;}
- button.disabled=true;
- let uploaded=0;
+$('verify').onclick=async()=>{
+ const button=$('verify');button.disabled=true;
  try{
-  say('restoreStatus','در حال تأیید مالکیت و مشخصات سه درخواست...');
-  const verified=await api('get_ai_upload_restore_targets',{request_ids:ids});
-  if(verified.targets?.length!==3||verified.targets.some(t=>t.mime_type!=='image/jpeg'||t.file_size_bytes!==file.size))throw new Error('مشخصات فایل با درخواست‌ها یکسان نیست.');
-  const permissions=[Permission.read(Role.user(verified.uploader_user_id)),Permission.update(Role.user(verified.uploader_user_id)),Permission.delete(Role.user(verified.uploader_user_id))];
-  for(const target of verified.targets){
-   await storage.createFile('nova-ai-designs',target.request_id,file,permissions);
-   uploaded++;
-   say('restoreStatus','بارگذاری امن انجام شد: '+uploaded+' از 3 فایل. رکوردها تغییری نکرده‌اند.');
-  }
-  say('restoreStatus','هر سه فایل با شناسه درخواست اصلی بارگذاری شدند. اکنون صفحه را به‌روزرسانی کن و لینک موقت هر فایل را آزمایش کن.');
- }catch(e){
-  say('restoreStatus','بارگذاری کامل نشد: '+(e?.message||String(e))+' . تعداد فایل‌های بارگذاری‌شده تا پیش از خطا: '+(typeof uploaded==='number'?uploaded:0)+'.');
- }finally{button.disabled=false;}
+  if(!pendingUserId)throw new Error('ابتدا کد ورود را درخواست کن.');
+  await account.createSession({userId:pendingUserId,secret:$('otp').value.trim()});
+  await verifyOwner();
+ }catch(e){say('ورود انجام نشد: '+(e.message||String(e)));}
+ finally{button.disabled=false;}
 };
-
-$('logout').onclick=async()=>{await account.deleteSession({sessionId:'current'}).catch(()=>{});$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');$('login').classList.remove('hidden');$('otp').value='';pendingUserId='';say('loginStatus','از حساب خارج شدی.');};
-$('orderSearch').addEventListener('input',renderOrders);$('orderStatusFilter').addEventListener('change',renderOrders);
-for(const [value,label] of Object.entries(orderLabels))$('orderStatusFilter').append(new Option(label,value));
-(async()=>{try{await verifyOwner();}catch(e){if(e?.code==='user_unauthorized'||e?.code==='general_unauthorized')return;say('loginStatus','برای ورود، کد یک‌بارمصرف را ارسال کن.');}})();
+(async()=>{try{await verifyOwner();}catch(e){if(e?.code==='user_unauthorized'||e?.type==='user_unauthorized'||e?.type==='general_unauthorized')return;say('برای ورود، کد یک‌بارمصرف را ارسال کن.');}})();
 </script></body></html>
