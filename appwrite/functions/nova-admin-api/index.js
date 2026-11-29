@@ -713,7 +713,7 @@ export default async ({ req, res, log, error }) => {
       if (!selector || !['text', 'image'].includes(kind) || !value) {
         return reply(res, { ok: false, code: 'INVALID_SITE_CONTENT' }, 400, responseHeaders);
       }
-      if (kind === 'image' && !value.startsWith(ENDPOINT + '/storage/buckets/nova-site-media/files/')) {
+      if (kind === 'image' && !value.startsWith(ENDPOINT + '/storage/buckets/nova-ai-designs/files/')) {
         return reply(res, { ok: false, code: 'IMAGE_URL_NOT_ALLOWED' }, 400, responseHeaders);
       }
       const existing = await listRows('site_content', key, 500);
