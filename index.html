@@ -2514,7 +2514,7 @@ header,.site-header,.navbar,nav[aria-label]{
 </head>
 <body>
 <div class="progress" id="progress"></div><div class="grain"></div>
-<header><div class="wrap nav"><a class="brand" href="#home" aria-label="NOVA Cabinet"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 100 100" role="img" aria-label="NOVA monogram"><defs><linearGradient id="novaGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c9"/><stop offset=".38" stop-color="#b78a4d"/><stop offset=".68" stop-color="#f4d9a0"/><stop offset="1" stop-color="#75502c"/></linearGradient></defs><path d="M19 78V22h10l42 48V22h10v56H71L29 30v48z" fill="url(#novaGold)" stroke="#f5dfb4" stroke-width=".8" stroke-linejoin="round"/><path d="M12 87h76" stroke="url(#novaGold)" stroke-width="1.4" opacity=".75"/><path d="M19 14h62" stroke="#f5dfb4" stroke-width=".8" opacity=".5"/></svg></span><span class="brand-name"><span class="brand-letters" aria-label="NOVA"><i>N</i><i>O</i><i>V</i><i>A</i></span><small>DESIGN · CRAFT · DETAIL</small></span></a><button class="menu" id="menuBtn" aria-label="منو">☰</button><nav id="nav"><a href="#about">داستان نوا</a><a href="#collections">مدل کابینت</a><a href="#showcase">تجربه بصری</a><a href="#details">جزئیات ساخت</a><a href="#gallery">گالری</a><a href="#contact">تماس</a></nav><a class="nav-action" href="#contact">مشاوره اختصاصی ↗</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home" aria-label="NOVA Kitchen Cabinetry"><img class="brand-logo" src="./nova-logo.svg" alt="NOVA Kitchen Cabinetry"></a><button class="menu" id="menuBtn" aria-label="منو">☰</button><nav id="nav"><a href="#about">داستان نوا</a><a href="#collections">مدل کابینت</a><a href="#showcase">تجربه بصری</a><a href="#details">جزئیات ساخت</a><a href="#gallery">گالری</a><a href="#contact">تماس</a></nav><a class="nav-action" href="#contact">مشاوره اختصاصی ↗</a></div></header>
 <main id="home">
 <section id="nova-opening-video" aria-label="ویدیوی معرفی NOVA Cabinet">
   <div class="nova-video-frame">
@@ -3235,6 +3235,11 @@ header, .site-header, .navbar, nav[aria-label] {
   border-bottom:1px solid rgba(220,185,130,.18) !important;
 }
 
+
+/* New NOVA rose-gold logo */
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.brand-logo{display:block;width:205px;height:62px;max-width:100%;object-fit:contain}
+@media(max-width:680px){.brand-logo{width:158px;height:49px}}
 </style>
 
 
