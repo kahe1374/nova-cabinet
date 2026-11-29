@@ -2,7 +2,7 @@
 <defs>
  <linearGradient id="black" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#020203"/><stop offset=".23" stop-color="#100b0b"/><stop offset=".48" stop-color="#030304"/><stop offset=".72" stop-color="#100a0b"/><stop offset="1" stop-color="#020203"/></linearGradient>
  <radialGradient id="polish"><stop stop-color="#3b2420" stop-opacity=".20"/><stop offset=".42" stop-color="#171012" stop-opacity=".13"/><stop offset="1" stop-color="#000" stop-opacity=".58"/></radialGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#704033"/><stop offset=".23" stop-color="#b87961"/><stop offset=".48" stop-color="#e4b79b"/><stop offset=".61" stop-color="#a86651"/><stop offset=".83" stop-color="#d9a487"/><stop offset="1" stop-color="#694034"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8b443d"/><stop offset=".18" stop-color="#d78c79"/><stop offset=".36" stop-color="#f6c1ae"/><stop offset=".48" stop-color="#ffe2d2"/><stop offset=".58" stop-color="#c97968"/><stop offset=".76" stop-color="#f0b09b"/><stop offset=".9" stop-color="#a9574c"/><stop offset="1" stop-color="#743a35"/></linearGradient>
  <filter id="stone" x="-10%" y="-10%" width="120%" height="120%">
   <feTurbulence type="fractalNoise" baseFrequency=".009 .024" numOctaves="4" seed="23" stitchTiles="stitch" result="n"/>
   <feColorMatrix in="n" type="saturate" values="0" result="mono"/>
@@ -13,7 +13,7 @@
   <feTurbulence type="fractalNoise" baseFrequency=".018 .041" numOctaves="2" seed="9" stitchTiles="stitch" result="warp"/>
   <feDisplacementMap in="field" in2="warp" scale="155" xChannelSelector="R" yChannelSelector="G" result="bent"/>
   <feColorMatrix in="bent" type="matrix" values="0 0 0 0 .76 0 0 0 0 .43 0 0 0 0 .34 .2126 .7152 .0722 0 -.49" result="goldAlpha"/>
-  <feComponentTransfer in="goldAlpha"><feFuncA type="linear" slope="7.5" intercept="-.40"/></feComponentTransfer>
+  <feComponentTransfer in="goldAlpha"><feFuncA type="linear" slope="9.5" intercept="-.43"/></feComponentTransfer>
   <feGaussianBlur stdDeviation=".28"/>
  </filter>
  <filter id="veinFine" x="-15%" y="-15%" width="130%" height="130%">
@@ -21,7 +21,7 @@
   <feTurbulence type="fractalNoise" baseFrequency=".035 .075" numOctaves="2" seed="12" stitchTiles="stitch" result="warp"/>
   <feDisplacementMap in="field" in2="warp" scale="78" xChannelSelector="R" yChannelSelector="G" result="bent"/>
   <feColorMatrix in="bent" type="matrix" values="0 0 0 0 .83 0 0 0 0 .56 0 0 0 0 .46 .2126 .7152 .0722 0 -.545" result="goldAlpha"/>
-  <feComponentTransfer in="goldAlpha"><feFuncA type="linear" slope="13" intercept="-.72"/></feComponentTransfer>
+  <feComponentTransfer in="goldAlpha"><feFuncA type="linear" slope="16" intercept="-.78"/></feComponentTransfer>
   <feGaussianBlur stdDeviation=".18"/>
  </filter>
  <filter id="glow"><feGaussianBlur stdDeviation="5"/></filter>
@@ -30,7 +30,8 @@
 <rect width="1800" height="1400" filter="url(#stone)" opacity=".55"/>
 <rect width="1800" height="1400" fill="url(#polish)"/>
 <!-- naturally branching mineral veining generated from warped fractal stone structure -->
-<rect width="1800" height="1400" fill="url(#gold)" filter="url(#veinWide)" opacity=".60"/>
-<rect width="1800" height="1400" fill="url(#gold)" filter="url(#veinFine)" opacity=".40"/>
-<rect width="1800" height="1400" fill="#000" opacity=".19"/>
+<rect width="1800" height="1400" fill="url(#gold)" filter="url(#veinWide)" opacity=".86"/>
+<rect width="1800" height="1400" fill="url(#gold)" filter="url(#veinFine)" opacity=".68"/>
+<rect width="1800" height="1400" fill="url(#gold)" filter="url(#veinFine)" opacity=".22" style="mix-blend-mode:screen"/>
+<rect width="1800" height="1400" fill="#000" opacity=".12"/>
 </svg>
