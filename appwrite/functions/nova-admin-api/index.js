@@ -18,6 +18,14 @@ const ALLOWED_ORIGINS = new Set([
   'https://novacabinet.ir',
   'https://www.novacabinet.ir'
 ]);
+function originRejected(origin) {
+  return {
+    ok: false,
+    code: 'ORIGIN_NOT_ALLOWED',
+    received_origin: origin || '(missing)',
+    allowed_origins: [...ALLOWED_ORIGINS]
+  };
+}
 const publicRateBuckets = new Map();
 function consumePublicRateLimit(req, mobile) {
   const forwarded = header(req.headers, 'x-forwarded-for').split(',')[0].trim();
@@ -608,7 +616,7 @@ export default async ({ req, res, log, error }) => {
   const responseHeaders = corsHeaders(origin);
   try {
     if (origin && !ALLOWED_ORIGINS.has(origin)) {
-      return reply(res, { ok: false, code: 'ORIGIN_NOT_ALLOWED' }, 403, responseHeaders);
+      return reply(res, originRejected(origin), 403, responseHeaders);
     }
     if (req.method === 'OPTIONS') return reply(res, {}, 204, responseHeaders);
     if (req.method !== 'POST') return reply(res, { ok: false, code: 'METHOD_NOT_ALLOWED' }, 405, responseHeaders);
