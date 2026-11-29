@@ -67,6 +67,7 @@ jobs:
               'create("any")','create("users")','create("user:'+owner+'")'
             ].includes(p));
             const extensions=b.allowedFileExtensions||[];
+            console.log('EXISTING_BUCKET_POLICY='+JSON.stringify({enabled:b.enabled,fileSecurity:b.fileSecurity,permissions:b.permissions||[],allowedFileExtensions:extensions,maximumFileSize:b.maximumFileSize}));
             if(b.enabled!==true||b.fileSecurity!==true||!canCreate||
               !['jpg','jpeg','png','webp'].every(ext=>extensions.includes(ext))||
               Number(b.maximumFileSize||0)<10485760){
