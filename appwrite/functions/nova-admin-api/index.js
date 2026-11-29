@@ -625,7 +625,7 @@ export default async ({ req, res, log, error }) => {
     try {
       const raw = typeof req.body === 'string' ? (req.body || '{}') : JSON.stringify(req.body || {});
       const rawSize = new TextEncoder().encode(raw).byteLength;
-      if (rawSize > 8 * 1024 * 1024) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
+      if (rawSize > 8 * 1024 * 1024 || (rawSize > 16384 && !raw.includes('upload_site_image'))) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
       earlyBody = typeof req.body === 'string' ? JSON.parse(raw) : (req.body || {});
       if (!earlyBody || typeof earlyBody !== 'object' || Array.isArray(earlyBody)) return reply(res, { ok: false, code: 'INVALID_REQUEST_BODY' }, 400, responseHeaders);
       if (rawSize > (earlyBody.action === 'upload_site_image' ? 8 * 1024 * 1024 : 16384)) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
@@ -683,7 +683,7 @@ export default async ({ req, res, log, error }) => {
     try {
       const rawBody = typeof req.body === 'string' ? (req.body || '{}') : JSON.stringify(req.body || {});
       const rawBodySize = new TextEncoder().encode(rawBody).byteLength;
-      if (rawBodySize > 8 * 1024 * 1024) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
+      if (rawBodySize > 8 * 1024 * 1024 || (rawBodySize > 16384 && !rawBody.includes('upload_site_image'))) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
       body = typeof req.body === 'string' ? JSON.parse(rawBody) : (req.body || {});
       if (rawBodySize > (body.action === 'upload_site_image' ? 8 * 1024 * 1024 : 16384)) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
