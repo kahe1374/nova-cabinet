@@ -2,23 +2,6 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>if(new URLSearchParams(location.search).get('nova-editor-preview')==='1')document.documentElement.classList.add('nova-editor-preview');</script>
-<style id="nova-editor-preview-style">
-html.nova-editor-preview{scroll-behavior:auto!important}
-html.nova-editor-preview *,html.nova-editor-preview *:before,html.nova-editor-preview *:after{
- animation:none!important;transition:none!important;transform:none!important;
- filter:none!important;backdrop-filter:none!important;box-shadow:none!important;
- scroll-behavior:auto!important;will-change:auto!important;
-}
-html.nova-editor-preview video,html.nova-editor-preview canvas,
-html.nova-editor-preview .hero-stack,html.nova-editor-preview .grain,
-html.nova-editor-preview .progress,html.nova-editor-preview .float-orb,
-html.nova-editor-preview .scroll-cue,html.nova-editor-preview .hero-index,
-html.nova-editor-preview .depth-orbit{display:none!important}
-html.nova-editor-preview .hero{min-height:520px!important;height:65vh!important}
-html.nova-editor-preview .reveal{opacity:1!important;visibility:visible!important}
-html.nova-editor-preview img{content-visibility:auto}
-</style>
 <meta name="theme-color" content="#171916">
 <title>NOVA | کابینت‌هایی با امضای شما</title>
 <meta name="description" content="طراحی و ساخت کابینت آشپزخانه سفارشی نوا؛ از ایده و انتخاب متریال تا ساخت و نصب دقیق.">
@@ -3367,5 +3350,102 @@ if(document.documentElement.classList.contains('nova-editor-preview')){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',optimize,{once:true});else optimize();
 }
 </script>
-</body>
+<style id="nova-inline-editor-css">
+#nova-editor-launcher{position:fixed;z-index:99999;left:16px;bottom:16px;border:1px solid #d6b77c;background:#171916;color:#f2dfb9;border-radius:30px;padding:12px 20px;font:600 13px Tahoma;box-shadow:0 6px 24px #0008;cursor:pointer}
+#nova-editor-panel{position:fixed;z-index:99998;top:14px;left:14px;width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#191a17;color:#eee7d8;border:1px solid #c1a16d;border-radius:12px;padding:16px;box-shadow:0 15px 50px #000b;font:13px/1.8 Tahoma;display:none}
+#nova-editor-panel.open{display:block}
+#nova-editor-panel h3{margin:0 0 8px;color:#e2c99b;font-size:16px}
+#nova-editor-panel p{margin:5px 0 12px;color:#bbb3a3}
+#nova-editor-panel label{display:block;margin:10px 0 4px}
+#nova-editor-panel textarea,#nova-editor-panel input[type=file]{width:100%;padding:9px;background:#10110f;color:#eee;border:1px solid #ffffff35;border-radius:6px;font:13px Tahoma}
+#nova-editor-panel textarea{min-height:100px;resize:vertical}
+#nova-editor-panel button{border:1px solid #c1a16d;background:#c1a16d;color:#171916;border-radius:6px;padding:9px 13px;font:600 12px Tahoma;cursor:pointer;margin:4px 3px 4px 0}
+#nova-editor-panel button.secondary{background:transparent;color:#e2c99b}
+#nova-editor-status{padding:9px;background:#10110f;border-radius:6px;color:#d5c7aa;margin-top:8px;overflow-wrap:anywhere}
+.nova-editor-target{outline:2px dashed #e2c06f!important;outline-offset:3px!important;cursor:crosshair!important}
+</style>
+<script type="module">
+import {Client,Account,Functions} from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm';
+const OWNER='vahiiidk74@gmail.com',ENDPOINT='https://fra.cloud.appwrite.io/v1',PROJECT='6afcbe4e002df50df86f',FUNCTION='nova-admin-api';
+const client=new Client().setEndpoint(ENDPOINT).setProject(PROJECT),account=new Account(client),functions=new Functions(client);
+const q=new URLSearchParams(location.search);
+if(q.get('nova-edit')==='1'){
+ try{
+  const user=await account.get();
+  if(user.email?.toLowerCase()!==OWNER||user.emailVerification!==true)throw new Error('اجازه دسترسی وجود ندارد.');
+  const panel=document.createElement('section');panel.id='nova-editor-panel';panel.innerHTML='<h3>ویرایش سایت نوا</h3><p>روی «انتخاب عکس یا نوشته» بزن و همان بخش از سایت را انتخاب کن. ویرایش فقط برای مالک فعال است.</p><button id="nova-pick">انتخاب عکس یا نوشته</button><button id="nova-close" class="secondary">بستن پنل</button><div id="nova-selected" style="color:#e2c99b;margin:8px 0">هنوز بخشی انتخاب نشده است.</div><label for="nova-value">متن جدید</label><textarea id="nova-value" placeholder="متن جدید را وارد کن"></textarea><label for="nova-file">یا عکس جدید (JPG / PNG / WebP تا ۵ مگابایت)</label><input id="nova-file" type="file" accept="image/jpeg,image/png,image/webp"><button id="nova-save">ذخیره تغییر در سایت</button><button id="nova-exit" class="secondary">پایان ویرایش</button><div id="nova-editor-status">حالت ویرایش آماده است.</div>';
+  document.body.append(panel);
+  const launch=document.createElement('button');launch.id='nova-editor-launcher';launch.textContent='ویرایش سایت';document.body.append(launch);
+  const $=id=>document.getElementById(id);let selected=null,selectedSelector='',busy=false;
+  function status(s){$('nova-editor-status').textContent=s;}
+  function selector(el){
+   if(el.id)return '#'+CSS.escape(el.id);
+   const parts=[];let cur=el;
+   while(cur&&cur!==document.body&&cur.nodeType===1){
+    let part=cur.tagName.toLowerCase();
+    if(cur.parentElement){const siblings=[...cur.parentElement.children].filter(x=>x.tagName===cur.tagName);if(siblings.length>1)part+=':nth-of-type('+(siblings.indexOf(cur)+1)+')';}
+    parts.unshift(part);cur=cur.parentElement;
+   }
+   return 'body>'+parts.join('>');
+  }
+  async function api(action,parameters={}){
+   const ex=await functions.createExecution({functionId:FUNCTION,body:JSON.stringify({action,...parameters}),async:false,method:'POST'});
+   let data={};try{data=JSON.parse(ex.responseBody||'{}')}catch{}
+   if(Number(ex.responseStatusCode)<200||Number(ex.responseStatusCode)>=300||data.ok!==true)throw new Error(data.code||('API '+ex.responseStatusCode));
+   return data;
+  }
+  function apply(row){
+   let el;try{el=document.querySelector(row.selector)}catch{return;}
+   if(!el)return;
+   if(row.kind==='image'&&el.tagName==='IMG'){el.src=row.value;el.removeAttribute('srcset');}
+   else if(row.kind==='text')el.textContent=row.value;
+  }
+  async function loadSaved(){
+   try{const data=await api('get_site_content');(data.rows||[]).forEach(apply);status('ویرایش فعال است؛ '+(data.rows||[]).length+' تغییر قبلی بارگذاری شد.');}
+   catch(e){status('خواندن تغییرهای قبلی ناموفق بود: '+e.message);}
+  }
+  launch.onclick=()=>panel.classList.toggle('open');
+  $('nova-close').onclick=()=>panel.classList.remove('open');
+  $('nova-pick').onclick=()=>{
+   panel.classList.remove('open');status('حالا روی عکس یا نوشته دلخواه در صفحه بزن.');
+   document.body.classList.add('nova-picking');
+  };
+  document.addEventListener('click',event=>{
+   if(!document.body.classList.contains('nova-picking')||panel.contains(event.target)||event.target===launch)return;
+   const el=event.target.closest('img,h1,h2,h3,h4,p,span,a,button,li,label');
+   if(!el||el.closest('#nova-editor-panel'))return;
+   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+   if(selected)selected.classList.remove('nova-editor-target');
+   selected=el;selectedSelector=selector(el);selected.classList.add('nova-editor-target');
+   $('nova-selected').textContent=selectedSelector;
+   $('nova-value').value=el.tagName==='IMG'?'':(el.innerText||el.textContent||'').trim();
+   document.body.classList.remove('nova-picking');panel.classList.add('open');
+   status(el.tagName==='IMG'?'عکس انتخاب شد؛ فایل جایگزین را انتخاب کن.':'نوشته انتخاب شد؛ متن جدید را وارد کن.');
+  },true);
+  $('nova-save').onclick=async()=>{
+   if(busy)return;
+   if(!selected||!selectedSelector){status('اول یک عکس یا نوشته را انتخاب کن.');return;}
+   const file=$('nova-file').files?.[0];let kind=selected.tagName==='IMG'?'image':'text';
+   let value=$('nova-value').value.trim();
+   if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){status('فرمت یا حجم عکس مجاز نیست.');return;}
+   if(kind==='text'&&!value){status('متن جدید را وارد کن.');return;}
+   if(kind==='image'&&!file){status('برای تغییر عکس، فایل جدید انتخاب کن.');return;}
+   busy=true;$('nova-save').disabled=true;
+   try{
+    if(file){
+     status('در حال بارگذاری عکس...');
+     const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('خواندن عکس ناموفق بود'));reader.readAsDataURL(file);});
+     const uploaded=await api('upload_site_image',{file_name:file.name,mime_type:file.type,file_base64:base64});value=uploaded.file_url;
+    }
+    await api('save_site_content',{selector:selectedSelector,kind,value});
+    apply({selector:selectedSelector,kind,value});
+    $('nova-file').value='';status('تغییر ذخیره شد و روی همین سایت اعمال شد.');
+   }catch(e){status('ذخیره ناموفق بود: '+e.message);}
+   finally{busy=false;$('nova-save').disabled=false;}
+  };
+  $('nova-exit').onclick=async()=>{try{await account.deleteSession({sessionId:'current'});}catch{}location.replace('/');};
+  await loadSaved();
+ }catch(e){history.replaceState(null,'',location.pathname+location.hash);}
+}
+</script></body>
 </html>
