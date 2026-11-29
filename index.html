@@ -3389,3 +3389,30 @@ main > section.section.detail-band, main > section.section.process,
 }
 header { background:rgba(5,5,6,.82) !important; }
 </style>
+\n
+<style id="nova-background-root-cause-fix">
+/* Root cause: an opaque body background was painting over the negative-z marble layer. */
+html { min-height:100%; background:#070708 !important; }
+body {
+  min-height:100vh !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  isolation:isolate !important;
+}
+body::before {
+  content:"" !important;
+  display:block !important;
+  position:fixed !important;
+  inset:0 !important;
+  z-index:-1 !important;
+  pointer-events:none !important;
+}
+.hero, .hero.hero-v3, .hero-bg, main, main > section,
+.section, .collections, .showcase, .detail-band, .process, .contact,
+#nova-scroll-story, #nova-inspiration-gallery, .story-layout, .story-visual {
+  background-color:transparent !important;
+  background-image:none !important;
+}
+</style>
+</body>\n</html>\n
