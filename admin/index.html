@@ -203,8 +203,8 @@ $('historyClose').onclick=()=> $('orderHistory').classList.add('hidden');
 
 function selectorFor(el){
  if(el.id)return '#'+CSS.escape(el.id);
- const parts=[];let cur=el;
- while(cur&&cur.nodeType===1&&cur!==document.body){
+ const parts=[];let cur=el;const root=el.ownerDocument.body;
+ while(cur&&cur.nodeType===1&&cur!==root){
   let part=cur.tagName.toLowerCase();
   if(cur.parentElement){const same=[...cur.parentElement.children].filter(x=>x.tagName===cur.tagName);if(same.length>1)part+=':nth-of-type('+(same.indexOf(cur)+1)+')';}
   parts.unshift(part);cur=cur.parentElement;
