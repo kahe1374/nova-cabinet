@@ -3327,5 +3327,10 @@ header, .site-header, .navbar, nav[aria-label] {
 }
 </style>
 
+
+<script>
+(()=>{const endpoint='https://fra.cloud.appwrite.io/v1',project='6afcbe4e002df50df86f';async function apply(){try{const r=await fetch(endpoint+'/functions/nova-admin-api/executions',{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-Project':project},body:JSON.stringify({body:JSON.stringify({action:'get_site_content'}),async:false,method:'POST',headers:{origin:location.origin}})});if(!r.ok)return;const execution=await r.json();if(execution.status!=='completed'||execution.responseStatusCode<200||execution.responseStatusCode>=300)return;const payload=JSON.parse(execution.responseBody||'{}');if(payload.ok!==true||!Array.isArray(payload.rows))return;for(const row of payload.rows){try{const el=document.querySelector(row.selector);if(!el)continue;if(row.kind==='text')el.textContent=row.value;else if(row.kind==='image'&&el.tagName==='IMG'){el.src=row.value;el.removeAttribute('srcset');}}catch(e){}}}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();})();
+</script>
+
 </body>
 </html>
