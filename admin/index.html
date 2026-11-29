@@ -33,13 +33,29 @@ select{font:inherit;background:#151514;color:var(--text);border:1px solid var(--
 <div class="card"><div class="row"><h2>سفارش‌ها</h2><span id="ordersCount" class="muted"></span></div><div class="toolbar"><input id="orderSearch" type="search" placeholder="جست‌وجوی شماره، مشتری یا عنوان"><select id="orderStatusFilter" aria-label="فیلتر وضعیت"><option value="">همه وضعیت‌ها</option></select></div><div id="ordersStatus" class="status">در انتظار دریافت...</div><div id="orders" class="table"></div><section id="orderHistory" class="history-panel hidden" aria-live="polite"><div class="row"><h3 id="historyTitle">سوابق تغییر وضعیت</h3><button id="historyClose" type="button">بستن سوابق</button></div><div id="historyStatus" class="status">برای مشاهده، سوابق یک سفارش را باز کن.</div><div id="historyRows" class="table"></div></section></div>
 <div class="card"><div class="row"><h2>بازیابی فایل ورودی سه درخواست</h2><span class="pill">فقط همین سه درخواست</span></div><p>فایل اصلی JPEG را انتخاب کن. پنل پیش از بارگذاری، مالک فایل و مشخصات هر سه درخواست را بررسی می‌کند. شناسه‌ها و رکوردها حفظ می‌شوند.</p><input id="restoreFile" type="file" accept="image/jpeg,.jpg,.jpeg"><button id="restoreUpload" type="button">بازگردانی تصویر برای سه درخواست قبلی</button><div id="restoreStatus" class="status" role="status" aria-live="polite">هنوز فایلی انتخاب نشده است.</div></div>
 <div class="card"><div class="row"><h2>درخواست‌های طراحی هوشمند</h2><span id="aiCount" class="muted"></span></div><div id="aiStatus" class="status">در انتظار دریافت...</div><div id="ai" class="grid"></div></div>
+
+<div class="card" id="siteContentEditor">
+ <div class="row"><h2>ویرایش عکس و نوشته‌های سایت</h2><span class="pill">فقط محتوای سایت</span></div>
+ <p>روی «انتخاب از پیش‌نمایش» بزن، سپس عکس یا نوشته موردنظر را انتخاب کن. تغییرات فقط روی همان بخش ذخیره می‌شوند؛ سفارش‌ها و طراحی سه‌بعدی دست‌نخورده می‌مانند.</p>
+ <div class="row"><button id="pickSiteElement" type="button">انتخاب از پیش‌نمایش</button><span id="pickedSiteElement" class="muted">هنوز بخشی انتخاب نشده است.</span></div>
+ <iframe id="sitePreview" title="پیش‌نمایش سایت برای انتخاب بخش" src="/" style="width:100%;height:62vh;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:12px"></iframe>
+ <div class="grid" style="margin-top:14px">
+  <div><label for="siteEditKind">نوع ویرایش</label><select id="siteEditKind"><option value="text">متن</option><option value="image">عکس</option></select></div>
+  <div><label for="siteEditFile">انتخاب عکس جدید</label><input id="siteEditFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+ </div>
+ <label for="siteEditValue">متن جدید یا نشانی عکس</label><textarea id="siteEditValue" rows="3" placeholder="متن جدید را بنویس یا برای عکس، فایل انتخاب کن."></textarea>
+ <button id="saveSiteEdit" type="button">ذخیره تغییر در سایت</button>
+ <div id="siteEditStatus" class="status" role="status" aria-live="polite">برای شروع، یک بخش از پیش‌نمایش انتخاب کن.</div>
+ <h3>تغییرهای ذخیره‌شده</h3><div id="siteEditList" class="grid"></div>
+</div>
+
 <div class="card"><div class="row"><h2>تعرفه‌های طراحی</h2><span id="pricingCount" class="muted"></span></div><div id="pricingStatus" class="status">در انتظار دریافت...</div><div id="pricing" class="grid"></div></div>
 </section></main>
 <script type="module">
-import { Client, Account, Functions, Storage, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm';
+import { Client, Account, Functions, Storage, Permission, Role, ID } from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm';
 const ENDPOINT='https://fra.cloud.appwrite.io/v1', PROJECT='6afcbe4e002df50df86f', FUNCTION='nova-admin-api', OWNER='vahiiidk74@gmail.com';
 const client=new Client().setEndpoint(ENDPOINT).setProject(PROJECT), account=new Account(client), functions=new Functions(client), storage=new Storage(client);
-const $=id=>document.getElementById(id);let pendingUserId='',ordersCache=[],assigneesCache=[],adminCanWrite=false,adminCanAssign=false;
+const $=id=>document.getElementById(id);let pendingUserId='',ownerUserId='',ordersCache=[],assigneesCache=[],adminCanWrite=false,adminCanAssign=false,selectedSiteElement=null,siteContentCache=[];
 const orderLabels={new:'جدید',under_review:'در حال بررسی',awaiting_quote_approval:'در انتظار تأیید پیش‌فاکتور',awaiting_payment:'در انتظار پرداخت',approved_for_production:'تأیید تولید',in_production:'در حال تولید',quality_control:'کنترل کیفیت',ready_for_delivery:'آماده تحویل',delivered:'تحویل شده',completed:'تکمیل شده',cancelled:'لغو شده'};
 const aiLabels={awaiting_payment:'در انتظار پرداخت',queued:'در صف طراحی',processing:'در حال طراحی',preview_ready:'پیش‌نمایش آماده',revision_requested:'درخواست اصلاح',completed:'تکمیل شده',cancelled:'لغو شده'};
 const payLabels={pending:'در انتظار پرداخت',paid:'پرداخت شده',refunded:'عودت وجه'};
@@ -180,10 +196,106 @@ async function load(){
  }catch(e){say('health','خطا: '+e.message);throw e;}finally{$('refresh').disabled=false;}
 }
 function showDashboard(){ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');}
-async function verifyOwner(){const u=await account.get();if(u.email?.toLowerCase()!==OWNER||u.emailVerification!==true)throw new Error('این حساب مالک تأییدشده نیست.');showDashboard();await load();}
+async function verifyOwner(){const u=await account.get();if(u.email?.toLowerCase()!==OWNER||u.emailVerification!==true)throw new Error('این حساب مالک تأییدشده نیست.');ownerUserId=u.$id;showDashboard();await load();await loadSiteContent();}
 $('send').onclick=async()=>{const b=$('send');b.disabled=true;try{try{const current=await account.get();if(current.email?.toLowerCase()===OWNER&&current.emailVerification===true){await verifyOwner();return;}await account.deleteSession({sessionId:'current'});}catch(e){if(!(Number(e?.code)===401||e?.type==='user_unauthorized'||e?.type==='general_unauthorized'))throw e;}const t=await account.createEmailToken({userId:'unique()',email:OWNER});pendingUserId=t.userId;$('otpBox').classList.remove('hidden');say('loginStatus','کد ورود به ایمیل مالک ارسال شد.')}catch(e){say('loginStatus','ارسال کد ناموفق بود: '+(e.message||String(e)))}finally{b.disabled=false;}};
 $('verify').onclick=async()=>{const b=$('verify');b.disabled=true;try{if(!pendingUserId)throw new Error('ابتدا کد ورود را درخواست کن.');await account.createSession({userId:pendingUserId,secret:$('otp').value.trim()});await verifyOwner();}catch(e){say('loginStatus','ورود یا دریافت اطلاعات انجام نشد: '+(e.message||String(e)))}finally{b.disabled=false;}};
 $('historyClose').onclick=()=> $('orderHistory').classList.add('hidden');
+
+function selectorFor(el){
+ if(el.id)return '#'+CSS.escape(el.id);
+ const parts=[];let cur=el;
+ while(cur&&cur.nodeType===1&&cur!==document.body){
+  let part=cur.tagName.toLowerCase();
+  if(cur.parentElement){const same=[...cur.parentElement.children].filter(x=>x.tagName===cur.tagName);if(same.length>1)part+=':nth-of-type('+(same.indexOf(cur)+1)+')';}
+  parts.unshift(part);cur=cur.parentElement;
+ }
+ return 'body>'+parts.join('>');
+}
+function setPicked(el){
+ selectedSiteElement=el;
+ const isImage=el.tagName==='IMG';
+ $('siteEditKind').value=isImage?'image':'text';
+ $('siteEditValue').value=isImage?(el.currentSrc||el.src||''):(el.innerText||el.textContent||'').trim();
+ $('pickedSiteElement').textContent=selectorFor(el);
+ $('siteEditStatus').textContent=isImage?'عکس انتخاب شد؛ فایل جدید را انتخاب کن.':'نوشته انتخاب شد؛ متن جدید را وارد کن.';
+}
+function attachSitePicker(){
+ const frame=$('sitePreview');
+ try{
+  const doc=frame.contentDocument;
+  if(!doc)return;
+  doc.addEventListener('click',event=>{
+   if(!$('pickSiteElement').dataset.active)return;
+   let el=event.target;
+   if(el.tagName!=='IMG'){
+    el=el.closest('h1,h2,h3,h4,p,span,a,button,li,label');
+    if(!el||el.children.length)return;
+   }
+   if(el.tagName==='IMG'||el.matches('h1,h2,h3,h4,p,span,a,button,li,label')){
+    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+    setPicked(el);
+    $('pickSiteElement').dataset.active='';
+    $('pickSiteElement').textContent='انتخاب از پیش‌نمایش';
+    $('siteEditStatus').textContent='بخش انتخاب شد. تغییر را وارد و ذخیره کن.';
+   }
+  },true);
+ }catch(e){say('siteEditStatus','امکان انتخاب از پیش‌نمایش فراهم نشد: '+e.message);}
+}
+async function loadSiteContent(){
+ try{
+  const result=await api('get_site_content');
+  siteContentCache=result.rows||[];
+  renderSiteContentList();
+ }catch(e){say('siteEditStatus','دریافت فهرست تغییرها ناموفق بود: '+e.message);}
+}
+function renderSiteContentList(){
+ const host=$('siteEditList');if(!host)return;host.replaceChildren();
+ if(!siteContentCache.length){host.append(node('div','هنوز تغییری ذخیره نشده است.','empty'));return;}
+ for(const row of siteContentCache){
+  const card=node('div',undefined,'item');
+  card.append(node('strong',row.kind==='image'?'عکس':'متن'),node('div',row.selector,'muted'),node('div',row.kind==='image'?'تصویر ذخیره‌شده':row.value));
+  const edit=node('button','ویرایش این مورد');edit.type='button';
+  edit.onclick=()=>{$('pickedSiteElement').textContent=row.selector;$('siteEditKind').value=row.kind;$('siteEditValue').value=row.kind==='text'?row.value:'';$('siteEditFile').value='';selectedSiteElement=null;say('siteEditStatus','مورد ذخیره‌شده انتخاب شد. برای جایگزینی عکس، فایل جدید انتخاب کن.');};
+  card.append(edit);host.append(card);
+ }
+}
+$('sitePreview').addEventListener('load',attachSitePicker);
+$('pickSiteElement').onclick=()=>{
+ const frame=$('sitePreview');
+ try{if(!frame.contentDocument||frame.contentDocument.readyState==='loading')throw new Error('پیش‌نمایش هنوز بارگذاری نشده است.');}
+ catch(e){say('siteEditStatus',e.message);return;}
+ $('pickSiteElement').dataset.active='1';$('pickSiteElement').textContent='حالا روی عکس یا نوشته در پیش‌نمایش بزن';
+ say('siteEditStatus','روی عکس یا نوشته دلخواه در پیش‌نمایش کلیک کن.');
+};
+$('siteEditKind').onchange=()=>{if($('siteEditKind').value==='image')$('siteEditValue').placeholder='فایل عکس را انتخاب کن یا نشانی عکس را وارد کن.';else $('siteEditValue').placeholder='متن جدید را بنویس.';};
+$('saveSiteEdit').onclick=async()=>{
+ const selector=$('pickedSiteElement').textContent.trim();
+ let kind=$('siteEditKind').value,value=$('siteEditValue').value.trim(),file=$('siteEditFile').files?.[0];
+ if(!selector||selector==='هنوز بخشی انتخاب نشده است.'){say('siteEditStatus','اول یک بخش از پیش‌نمایش را انتخاب کن.');return;}
+ if(kind==='image'&&file){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){say('siteEditStatus','عکس باید JPG، PNG یا WebP و حداکثر ۱۰ مگابایت باشد.');return;}
+ }
+ if(kind==='text'&&!value){say('siteEditStatus','متن جدید را وارد کن.');return;}
+ const button=$('saveSiteEdit');button.disabled=true;
+ try{
+  if(kind==='image'&&file){
+   say('siteEditStatus','در حال بارگذاری عکس...');
+   const uploaded=await storage.createFile('nova-site-media',ID.unique(),file,[Permission.read(Role.any()),Permission.update(Role.user(ownerUserId)),Permission.delete(Role.user(ownerUserId))]);
+   value=storage.getFileView('nova-site-media',uploaded.$id).href;
+  }
+  if(kind==='image'&&!value)throw new Error('یک عکس جدید انتخاب کن یا نشانی عکس را وارد کن.');
+  say('siteEditStatus','در حال ذخیره تغییر...');
+  await api('save_site_content',{selector,kind,value});
+  if(selectedSiteElement){
+   if(kind==='text')selectedSiteElement.textContent=value;
+   else if(selectedSiteElement.tagName==='IMG'){selectedSiteElement.src=value;selectedSiteElement.removeAttribute('srcset');}
+  }
+  $('siteEditFile').value='';await loadSiteContent();
+  say('siteEditStatus','تغییر ذخیره شد. سایت را در یک زبانه جدید تازه‌سازی کن تا نتیجه را ببینی.');
+ }catch(e){say('siteEditStatus','ذخیره انجام نشد: '+e.message);}
+ finally{button.disabled=false;}
+};
+
 $('refresh').onclick=()=>load().catch(()=>{});
 $('restoreUpload').onclick=async()=>{
  const button=$('restoreUpload'),file=$('restoreFile').files?.[0];
