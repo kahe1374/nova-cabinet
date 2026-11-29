@@ -60,21 +60,19 @@ jobs:
             if(verify.data.enabled!==true||verify.data.rowSecurity!==true||(verify.data.$permissions||[]).length!==0) throw new Error('Private site_content table verification failed.');
           }
           async function ensureBucket(){
-            const path='/storage/buckets/nova-site-media';
-            const current=await request(path,{allow404:true});
-            if(current.status===404){
-              await request('/storage/buckets',{method:'POST',body:JSON.stringify({
-                bucketId:'nova-site-media',name:'NOVA public website images',
-                permissions:['create("user:'+owner+'")'],
-                fileSecurity:true,enabled:true,maximumFileSize:10485760,
-                allowedFileExtensions:['jpg','jpeg','png','webp']
-              })});
-            } else {
-              const b=current.data;
-              if(b.enabled!==true||b.fileSecurity!==true||!(b.permissions||[]).includes('create("user:'+owner+'")')) throw new Error('Existing nova-site-media bucket is not safely configured; refusing to modify it.');
+            const path='/storage/buckets/nova-ai-designs';
+            const current=await request(path);
+            const b=current.data;
+            const canCreate=(b.permissions||[]).some(p=>[
+              'create("any")','create("users")','create("user:'+owner+'")'
+            ].includes(p));
+            const extensions=b.allowedFileExtensions||[];
+            if(b.enabled!==true||b.fileSecurity!==true||!canCreate||
+              !['jpg','jpeg','png','webp'].every(ext=>extensions.includes(ext))||
+              Number(b.maximumFileSize||0)<10485760){
+              throw new Error('Existing NOVA upload bucket is not suitable for website images; refusing to change its security settings.');
             }
-            const verify=await request(path);
-            if(verify.data.enabled!==true||verify.data.fileSecurity!==true||!(verify.data.permissions||[]).includes('create("user:'+owner+'")')) throw new Error('Website image bucket verification failed.');
+            console.log('Reusing existing private bucket nova-ai-designs; uploaded website images receive public-read and owner-only update/delete permissions.');
           }
           async function setFeatureFlag(){
             const path='/functions/nova-admin-api/variables';
