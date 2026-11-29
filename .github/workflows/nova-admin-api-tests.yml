@@ -43,21 +43,19 @@ jobs:
           fs.writeFileSync('/tmp/nova-admin-dashboard.mjs', html.slice(start + startTag.length, end));
           NODE
           node --check /tmp/nova-admin-dashboard.mjs
-      - name: Check customer form script syntax
+      - name: Check website content loader syntax
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const marker = "const endpoint='https://fra.cloud.appwrite.io/v1/functions/nova-admin-api/executions';";
+          const marker = "action:'get_site_content'";
           const at = html.indexOf(marker);
-          if (at < 0) throw new Error('Appwrite customer intake endpoint is missing.');
+          if (at < 0) throw new Error('Website content loader is missing.');
           const start = html.lastIndexOf('<script>', at);
           const end = html.indexOf('</script>', at);
-          if (start < 0 || end < 0) throw new Error('Customer intake script boundaries are invalid.');
-          const source = html.slice(start + '<script>'.length, end);
-          if (source.includes('sjapgxjllnlttrhjxkez.supabase.co/functions/v1/create-lead')) throw new Error('Legacy Supabase lead endpoint is still wired.');
-          fs.writeFileSync('/tmp/nova-customer-intake.js', source);
+          if (start < 0 || end < 0) throw new Error('Website content loader script boundaries are invalid.');
+          fs.writeFileSync('/tmp/nova-site-content-loader.js', html.slice(start + '<script>'.length, end));
           NODE
-          node --check /tmp/nova-customer-intake.js
+          node --check /tmp/nova-site-content-loader.js
       - name: Run mocked security tests
         run: node --test tests/nova-admin-api.test.js appwrite/functions/nova-admin-api/test/admin-api.test.mjs tests/appwrite-admin-client.test.mjs appwrite/functions/nova-public-order-intake/test/intake.test.mjs
