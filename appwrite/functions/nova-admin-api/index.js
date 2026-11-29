@@ -656,13 +656,6 @@ export default async ({ req, res, log, error }) => {
       return handlePublicAiCheck(earlyBody, earlyKey, req, res, responseHeaders, error);
     }
 
-    if (earlyBody.action === 'get_site_content') {
-      if (!ALLOWED_ORIGINS.has(origin)) return reply(res, originRejected(origin), 403, responseHeaders);
-      if (!earlyKey) return reply(res, { ok: false, code: 'FUNCTION_KEY_UNAVAILABLE' }, 503, responseHeaders);
-      const content = await listRows('site_content', earlyKey, 500);
-      return reply(res, { ok: true, code: 'SITE_CONTENT_LOADED', rows: content.rows }, 200, responseHeaders);
-    }
-
     if (earlyBody.action === 'public_create_order') {
       if (!earlyKey) return reply(res, { ok: false, code: 'FUNCTION_KEY_UNAVAILABLE' }, 503, responseHeaders);
       if (!ALLOWED_ORIGINS.has(origin)) return reply(res, originRejected(origin), 403, responseHeaders);
@@ -685,6 +678,14 @@ export default async ({ req, res, log, error }) => {
     if (!owner.response.ok || owner.data.$id !== account.$id || owner.data.role !== 'owner_admin' ||
         owner.data.is_active !== true || String(owner.data.email || '').toLowerCase() !== OWNER_EMAIL.toLowerCase()) {
       return reply(res, { ok: false, code: 'OWNER_ACCESS_DENIED' }, 403, responseHeaders);
+    }
+
+    if (earlyBody.action === 'get_site_content') {
+      if (String(process.env.NOVA_SITE_CONTENT_EDIT_ENABLED || 'false').toLowerCase() !== 'true') {
+        return reply(res, { ok: false, code: 'SITE_CONTENT_EDIT_DISABLED' }, 423, responseHeaders);
+      }
+      const content = await listRows('site_content', key, 500);
+      return reply(res, { ok: true, code: 'SITE_CONTENT_LOADED', rows: content.rows }, 200, responseHeaders);
     }
 
     let body = {};
