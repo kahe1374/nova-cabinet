@@ -648,7 +648,7 @@ export default async ({ req, res, log, error }) => {
         return reply(res, { ok: false, code: 'PUBLIC_AI_INTAKE_DISABLED' }, 423, responseHeaders);
       }
       if (!earlyKey) return reply(res, { ok: false, code: 'FUNCTION_KEY_UNAVAILABLE' }, 503, responseHeaders);
-      if (!ALLOWED_ORIGINS.has(origin)) return reply(res, { ok: false, code: 'ORIGIN_NOT_ALLOWED' }, 403, responseHeaders);
+      if (!ALLOWED_ORIGINS.has(origin)) return reply(res, originRejected(origin), 403, responseHeaders);
       if (earlyBody.action === 'public_create_ai_design_request') return handlePublicAiCreate(earlyBody, earlyKey, req, res, responseHeaders, error);
       if (earlyBody.action === 'public_confirm_ai_design_upload') return handlePublicAiConfirmUpload(earlyBody, earlyKey, req, res, responseHeaders, error);
       if (earlyBody.action === 'public_accept_ai_design_price') return handlePublicAiAcceptPrice(earlyBody, earlyKey, req, res, responseHeaders, error);
@@ -657,7 +657,7 @@ export default async ({ req, res, log, error }) => {
     }
 
     if (earlyBody.action === 'get_site_content') {
-      if (!ALLOWED_ORIGINS.has(origin)) return reply(res, { ok: false, code: 'ORIGIN_NOT_ALLOWED' }, 403, responseHeaders);
+      if (!ALLOWED_ORIGINS.has(origin)) return reply(res, originRejected(origin), 403, responseHeaders);
       if (!earlyKey) return reply(res, { ok: false, code: 'FUNCTION_KEY_UNAVAILABLE' }, 503, responseHeaders);
       const content = await listRows('site_content', earlyKey, 500);
       return reply(res, { ok: true, code: 'SITE_CONTENT_LOADED', rows: content.rows }, 200, responseHeaders);
@@ -665,7 +665,7 @@ export default async ({ req, res, log, error }) => {
 
     if (earlyBody.action === 'public_create_order') {
       if (!earlyKey) return reply(res, { ok: false, code: 'FUNCTION_KEY_UNAVAILABLE' }, 503, responseHeaders);
-      if (!ALLOWED_ORIGINS.has(origin)) return reply(res, { ok: false, code: 'ORIGIN_NOT_ALLOWED' }, 403, responseHeaders);
+      if (!ALLOWED_ORIGINS.has(origin)) return reply(res, originRejected(origin), 403, responseHeaders);
       return handlePublicOrder(earlyBody, earlyKey, req, res, responseHeaders, error);
     }
     const jwt = header(req.headers, 'x-appwrite-user-jwt');
