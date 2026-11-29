@@ -52,7 +52,7 @@ select{font:inherit;background:#151514;color:var(--text);border:1px solid var(--
 <div class="card"><div class="row"><h2>تعرفه‌های طراحی</h2><span id="pricingCount" class="muted"></span></div><div id="pricingStatus" class="status">در انتظار دریافت...</div><div id="pricing" class="grid"></div></div>
 </section></main>
 <script type="module">
-import { Client, Account, Functions, Storage, Permission, Role, ID } from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm';
+import { Client, Account, Functions, Storage, Permission, Role } from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm';
 const ENDPOINT='https://fra.cloud.appwrite.io/v1', PROJECT='6afcbe4e002df50df86f', FUNCTION='nova-admin-api', OWNER='vahiiidk74@gmail.com';
 const client=new Client().setEndpoint(ENDPOINT).setProject(PROJECT), account=new Account(client), functions=new Functions(client), storage=new Storage(client);
 const $=id=>document.getElementById(id);let pendingUserId='',ownerUserId='',ordersCache=[],assigneesCache=[],adminCanWrite=false,adminCanAssign=false,selectedSiteElement=null,siteContentCache=[];
@@ -273,15 +273,16 @@ $('saveSiteEdit').onclick=async()=>{
  let kind=$('siteEditKind').value,value=$('siteEditValue').value.trim(),file=$('siteEditFile').files?.[0];
  if(!selector||selector==='هنوز بخشی انتخاب نشده است.'){say('siteEditStatus','اول یک بخش از پیش‌نمایش را انتخاب کن.');return;}
  if(kind==='image'&&file){
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){say('siteEditStatus','عکس باید JPG، PNG یا WebP و حداکثر ۱۰ مگابایت باشد.');return;}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){say('siteEditStatus','عکس باید JPG، PNG یا WebP و حداکثر ۵ مگابایت باشد.');return;}
  }
  if(kind==='text'&&!value){say('siteEditStatus','متن جدید را وارد کن.');return;}
  const button=$('saveSiteEdit');button.disabled=true;
  try{
   if(kind==='image'&&file){
    say('siteEditStatus','در حال بارگذاری عکس...');
-   const uploaded=await storage.createFile('nova-ai-designs',ID.unique(),file,[Permission.read(Role.any()),Permission.update(Role.user(ownerUserId)),Permission.delete(Role.user(ownerUserId))]);
-   value=storage.getFileView('nova-ai-designs',uploaded.$id).href;
+   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('خواندن فایل عکس ناموفق بود.'));reader.readAsDataURL(file);});
+   const uploaded=await api('upload_site_image',{file_name:file.name,mime_type:file.type,file_base64:base64});
+   value=uploaded.file_url;
   }
   if(kind==='image'&&!value)throw new Error('یک عکس جدید انتخاب کن یا نشانی عکس را وارد کن.');
   say('siteEditStatus','در حال ذخیره تغییر...');
