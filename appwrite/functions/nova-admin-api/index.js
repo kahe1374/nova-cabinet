@@ -645,6 +645,14 @@ export default async ({ req, res, log, error }) => {
       if (earlyBody.action === 'public_start_ai_design') return handlePublicAiStart(earlyBody, earlyKey, req, res, responseHeaders, error);
       return handlePublicAiCheck(earlyBody, earlyKey, req, res, responseHeaders, error);
     }
+
+    if (earlyBody.action === 'get_site_content') {
+      if (!ALLOWED_ORIGINS.has(origin)) return reply(res, { ok: false, code: 'ORIGIN_NOT_ALLOWED' }, 403, responseHeaders);
+      if (!earlyKey) return reply(res, { ok: false, code: 'FUNCTION_KEY_UNAVAILABLE' }, 503, responseHeaders);
+      const content = await listRows('site_content', earlyKey, 500);
+      return reply(res, { ok: true, code: 'SITE_CONTENT_LOADED', rows: content.rows }, 200, responseHeaders);
+    }
+
     if (earlyBody.action === 'public_create_order') {
       if (!earlyKey) return reply(res, { ok: false, code: 'FUNCTION_KEY_UNAVAILABLE' }, 503, responseHeaders);
       if (!ALLOWED_ORIGINS.has(origin)) return reply(res, { ok: false, code: 'ORIGIN_NOT_ALLOWED' }, 403, responseHeaders);
@@ -693,6 +701,35 @@ export default async ({ req, res, log, error }) => {
           'update_order_status', 'assign_order', 'upsert_ai_pricing'],
       readOnly
     }, 200, responseHeaders);
+
+
+    if (action === 'save_site_content') {
+      if (String(process.env.NOVA_SITE_CONTENT_EDIT_ENABLED || 'false').toLowerCase() !== 'true') {
+        return reply(res, { ok: false, code: 'SITE_CONTENT_EDIT_DISABLED' }, 423, responseHeaders);
+      }
+      const selector = cleanString(body.selector, 600);
+      const kind = cleanString(body.kind, 20);
+      const value = cleanString(body.value, 12000);
+      if (!selector || !['text', 'image'].includes(kind) || !value) {
+        return reply(res, { ok: false, code: 'INVALID_SITE_CONTENT' }, 400, responseHeaders);
+      }
+      if (kind === 'image' && !value.startsWith(ENDPOINT + '/storage/buckets/nova-site-media/files/')) {
+        return reply(res, { ok: false, code: 'IMAGE_URL_NOT_ALLOWED' }, 400, responseHeaders);
+      }
+      const existing = await listRows('site_content', key, 500);
+      const match = existing.rows.find((row) => row.selector === selector);
+      const data = { selector, kind, value, updated_at: new Date().toISOString(), updated_by: account.$id };
+      const saved = match
+        ? await updateRow('site_content', match.$id, data, key)
+        : await createRow('site_content', data, key);
+      if (!saved.response.ok) return reply(res, { ok: false, code: 'SITE_CONTENT_SAVE_FAILED' }, 502, responseHeaders);
+      try {
+        await writeAudit(key, account.$id, 'site.content.saved', 'site_content', saved.data.$id, { selector, kind });
+      } catch {
+        return reply(res, { ok: false, code: 'SITE_CONTENT_SAVED_AUDIT_FAILED', partial: true }, 502, responseHeaders);
+      }
+      return reply(res, { ok: true, code: 'SITE_CONTENT_SAVED', row: saved.data }, 200, responseHeaders);
+    }
 
     if (action === 'list_orders') {
       const [orders, customers] = await Promise.all([listRows('orders', key, 500), listRows('customers', key, 500)]);
