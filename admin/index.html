@@ -21,15 +21,16 @@ select{font:inherit;background:#151514;color:var(--text);border:1px solid var(--
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--gold);font-size:12px}
 .empty{padding:22px;text-align:center;color:var(--muted)}.notice{border-right:3px solid var(--gold);padding:8px 12px}.history-panel{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:8px}.history-panel table{min-width:600px}
 @media(max-width:600px){.card{padding:15px}.toolbar{grid-template-columns:1fr}}
+#dashboard>.card:not(:first-child):not(#siteContentEditor){display:none!important}
 </style></head>
 <body><main>
-<div class="row"><div><div class="tag">NOVA CABINET / APPWRITE ADMIN</div><h1>پنل مدیریت امن</h1></div><button id="logout" class="hidden">خروج امن</button></div>
+<div class="row"><div><div class="tag">NOVA CABINET / SITE CONTENT</div><h1>مدیریت محتوای سایت</h1></div><button id="logout" class="hidden">خروج امن</button></div>
 <section id="login" class="card"><h2>ورود مالک</h2><p>کد یک‌بارمصرف فقط به ایمیل تأییدشده مالک ارسال می‌شود.</p>
 <label for="email">ایمیل مالک</label><input id="email" type="email" value="Vahiiidk74@gmail.com" readonly>
 <button id="send">ارسال کد ورود</button><div id="otpBox" class="hidden"><label for="otp">کد ورود ایمیل</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="verify">تأیید و ورود</button></div>
 <div id="loginStatus" class="status" role="status" aria-live="polite">برای شروع، کد ورود را ارسال کن.</div></section>
 <section id="dashboard" class="hidden">
-<div class="card"><div class="row"><h2>وضعیت اتصال</h2><button id="refresh">به‌روزرسانی همه اطلاعات</button></div><div id="health" class="status">در حال بررسی...</div><p class="notice">حالت فعلی فقط‌خواندنی است؛ ثبت، ویرایش و حذف از این پنل غیرفعال است. داده‌های Supabase تغییری نمی‌کنند.</p></div>
+<div class="card"><div class="row"><h2>وضعیت اتصال</h2><button id="refresh">به‌روزرسانی همه اطلاعات</button></div><div id="health" class="status">در حال بررسی...</div><p class="notice">مدیریت سفارش‌ها و تعرفه‌ها در این پنل غیرفعال است. فقط ویرایش عکس‌ها و نوشته‌های سایت در دسترس مالک قرار دارد.</p></div>
 <div class="card"><div class="row"><h2>سفارش‌ها</h2><span id="ordersCount" class="muted"></span></div><div class="toolbar"><input id="orderSearch" type="search" placeholder="جست‌وجوی شماره، مشتری یا عنوان"><select id="orderStatusFilter" aria-label="فیلتر وضعیت"><option value="">همه وضعیت‌ها</option></select></div><div id="ordersStatus" class="status">در انتظار دریافت...</div><div id="orders" class="table"></div><section id="orderHistory" class="history-panel hidden" aria-live="polite"><div class="row"><h3 id="historyTitle">سوابق تغییر وضعیت</h3><button id="historyClose" type="button">بستن سوابق</button></div><div id="historyStatus" class="status">برای مشاهده، سوابق یک سفارش را باز کن.</div><div id="historyRows" class="table"></div></section></div>
 <div class="card"><div class="row"><h2>بازیابی فایل ورودی سه درخواست</h2><span class="pill">فقط همین سه درخواست</span></div><p>فایل اصلی JPEG را انتخاب کن. پنل پیش از بارگذاری، مالک فایل و مشخصات هر سه درخواست را بررسی می‌کند. شناسه‌ها و رکوردها حفظ می‌شوند.</p><input id="restoreFile" type="file" accept="image/jpeg,.jpg,.jpeg"><button id="restoreUpload" type="button">بازگردانی تصویر برای سه درخواست قبلی</button><div id="restoreStatus" class="status" role="status" aria-live="polite">هنوز فایلی انتخاب نشده است.</div></div>
 <div class="card"><div class="row"><h2>درخواست‌های طراحی هوشمند</h2><span id="aiCount" class="muted"></span></div><div id="aiStatus" class="status">در انتظار دریافت...</div><div id="ai" class="grid"></div></div>
@@ -178,25 +179,19 @@ function renderPricing(rows){
  for(const r of rows){const card=node('div',undefined,'item');card.append(cell(r,'سبک','style_label'),cell(r,'کد سبک','style_key'),cell(r,'قیمت پایه (تومان)','base_price_toman'));$('pricing').append(card);}
 }
 async function load(){
- $('refresh').disabled=true;say('health','در حال بررسی دسترسی مالک...');
+ $('refresh').disabled=true;
+ say('health','در حال بررسی دسترسی مالک و محتوای سایت...');
  try{
-  const h=await api('health');if(typeof h.readOnly!=='boolean')throw new Error('وضعیت مجوز نوشتن از سمت سرور مشخص نیست.');
-  adminCanWrite=h.readOnly===false&&Array.isArray(h.capabilities)&&h.capabilities.includes('update_order_status');
-  adminCanAssign=h.readOnly===false&&Array.isArray(h.capabilities)&&h.capabilities.includes('assign_order');
-  say('health',adminCanWrite?'اتصال برقرار است؛ دسترسی مالک تأیید شد و امکان مدیریت وضعیت سفارش فعال است.':'اتصال برقرار است؛ دسترسی مالک تأیید شد و حالت فقط‌خواندنی فعال است. کنترل‌های تغییر وضعیت تا فعال‌سازی امن سمت سرور غیرفعال‌اند.');
-  say('ordersStatus','در حال دریافت سفارش‌ها...');say('aiStatus','در حال دریافت درخواست‌ها...');say('pricingStatus','در حال دریافت تعرفه‌ها...');
-  const [o,a,p,people]=await Promise.all([api('list_orders'),api('list_ai_requests'),api('list_ai_pricing'),api('list_order_assignees')]);
-  ordersCache=o.rows||[];assigneesCache=people.rows||[];renderOrders();renderAI(a.rows||[]);renderPricing(p.rows||[]);
-  const restoreRows=(a.rows||[]).filter(r=>r.original_file_name==='۲۰۲۶۱۰۲۳_۲۰۰۸۰۰.jpg'&&String(r.mobile||'').replace(/[\\s-]/g,'')==='+989223685532'&&r.mime_type==='image/jpeg');
-  $('restoreUpload').dataset.requestIds=JSON.stringify(restoreRows.map(r=>r.$id));
-  $('restoreUpload').disabled=restoreRows.length!==3;
-  say('restoreStatus',restoreRows.length===3?'سه درخواست قبلی شناسایی شدند؛ برای شروع فایل اصلی JPEG را انتخاب کن.':'تعداد درخواست‌های منطبق دقیقاً سه مورد نیست؛ هیچ فایلی بارگذاری نمی‌شود.');
-
-  say('ordersStatus','دریافت سفارش‌ها کامل شد. '+assigneesCache.length+' مسئول فعال برای تخصیص شناسایی شد.'+(adminCanAssign?' امکان تخصیص فعال است.':' تخصیص تا فعال‌سازی امن مجوز نوشتن فقط‌خواندنی است.'));say('aiStatus','دریافت درخواست‌های طراحی کامل شد.');say('pricingStatus','دریافت تعرفه‌ها کامل شد.');
- }catch(e){say('health','خطا: '+e.message);throw e;}finally{$('refresh').disabled=false;}
+  const h=await api('health');
+  if(typeof h.readOnly!=='boolean')throw new Error('وضعیت مجوزهای سرور مشخص نیست.');
+  adminCanWrite=false;adminCanAssign=false;
+  say('health','اتصال برقرار است؛ مالک تأیید شد. این پنل فقط برای ویرایش عکس‌ها و نوشته‌های سایت فعال است؛ سفارش‌ها و اطلاعات طراحی قبلی تغییر نمی‌کنند.');
+  await loadSiteContent();
+ }catch(e){say('health','خطا: '+e.message);throw e;}
+ finally{$('refresh').disabled=false;}
 }
 function showDashboard(){ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');}
-async function verifyOwner(){const u=await account.get();if(u.email?.toLowerCase()!==OWNER||u.emailVerification!==true)throw new Error('این حساب مالک تأییدشده نیست.');ownerUserId=u.$id;showDashboard();await load();await loadSiteContent();}
+async function verifyOwner(){const u=await account.get();if(u.email?.toLowerCase()!==OWNER||u.emailVerification!==true)throw new Error('این حساب مالک تأییدشده نیست.');ownerUserId=u.$id;showDashboard();await load();}
 $('send').onclick=async()=>{const b=$('send');b.disabled=true;try{try{const current=await account.get();if(current.email?.toLowerCase()===OWNER&&current.emailVerification===true){await verifyOwner();return;}await account.deleteSession({sessionId:'current'});}catch(e){if(!(Number(e?.code)===401||e?.type==='user_unauthorized'||e?.type==='general_unauthorized'))throw e;}const t=await account.createEmailToken({userId:'unique()',email:OWNER});pendingUserId=t.userId;$('otpBox').classList.remove('hidden');say('loginStatus','کد ورود به ایمیل مالک ارسال شد.')}catch(e){say('loginStatus','ارسال کد ناموفق بود: '+(e.message||String(e)))}finally{b.disabled=false;}};
 $('verify').onclick=async()=>{const b=$('verify');b.disabled=true;try{if(!pendingUserId)throw new Error('ابتدا کد ورود را درخواست کن.');await account.createSession({userId:pendingUserId,secret:$('otp').value.trim()});await verifyOwner();}catch(e){say('loginStatus','ورود یا دریافت اطلاعات انجام نشد: '+(e.message||String(e)))}finally{b.disabled=false;}};
 $('historyClose').onclick=()=> $('orderHistory').classList.add('hidden');
