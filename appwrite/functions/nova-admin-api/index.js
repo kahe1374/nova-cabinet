@@ -624,9 +624,11 @@ export default async ({ req, res, log, error }) => {
     let earlyBody = {};
     try {
       const raw = typeof req.body === 'string' ? (req.body || '{}') : JSON.stringify(req.body || {});
-      if (new TextEncoder().encode(raw).byteLength > 16384) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
+      const rawSize = new TextEncoder().encode(raw).byteLength;
+      if (rawSize > 8 * 1024 * 1024) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
       earlyBody = typeof req.body === 'string' ? JSON.parse(raw) : (req.body || {});
       if (!earlyBody || typeof earlyBody !== 'object' || Array.isArray(earlyBody)) return reply(res, { ok: false, code: 'INVALID_REQUEST_BODY' }, 400, responseHeaders);
+      if (rawSize > (earlyBody.action === 'upload_site_image' ? 8 * 1024 * 1024 : 16384)) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
       if (typeof log === 'function') log('NOVA_DIAG_REQUEST_PARSED ' + JSON.stringify({
         action: typeof earlyBody.action === 'string' ? earlyBody.action.slice(0, 64) : 'none'
       }));
@@ -680,7 +682,7 @@ export default async ({ req, res, log, error }) => {
     let body = {};
     try {
       const rawBody = typeof req.body === 'string' ? (req.body || '{}') : JSON.stringify(req.body || {});
-      if (new TextEncoder().encode(rawBody).byteLength > 16384) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
+      if (new TextEncoder().encode(rawBody).byteLength > (body.action === 'upload_site_image' ? 8 * 1024 * 1024 : 16384)) return reply(res, { ok: false, code: 'REQUEST_TOO_LARGE' }, 413, responseHeaders);
       body = typeof req.body === 'string' ? JSON.parse(rawBody) : (req.body || {});
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return reply(res, { ok: false, code: 'INVALID_REQUEST_BODY' }, 400, responseHeaders);
@@ -702,6 +704,43 @@ export default async ({ req, res, log, error }) => {
       readOnly
     }, 200, responseHeaders);
 
+
+
+    if (action === 'upload_site_image') {
+      if (String(process.env.NOVA_SITE_CONTENT_EDIT_ENABLED || 'false').toLowerCase() !== 'true') {
+        return reply(res, { ok: false, code: 'SITE_CONTENT_EDIT_DISABLED' }, 423, responseHeaders);
+      }
+      const fileName = cleanString(body.file_name, 180).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const mimeType = cleanString(body.mime_type, 40).toLowerCase();
+      const encoded = typeof body.file_base64 === 'string' ? body.file_base64 : '';
+      const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
+      if (!fileName || !allowed.has(mimeType) || !encoded || encoded.length > 7 * 1024 * 1024) {
+        return reply(res, { ok: false, code: 'INVALID_SITE_IMAGE' }, 400, responseHeaders);
+      }
+      let bytes;
+      try { bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0)); }
+      catch { return reply(res, { ok: false, code: 'INVALID_SITE_IMAGE_ENCODING' }, 400, responseHeaders); }
+      if (!bytes.length || bytes.length > 5 * 1024 * 1024) return reply(res, { ok: false, code: 'SITE_IMAGE_TOO_LARGE' }, 413, responseHeaders);
+      const fileId = crypto.randomUUID();
+      const form = new FormData();
+      form.append('fileId', fileId);
+      form.append('file', new Blob([bytes], { type: mimeType }), fileName);
+      form.append('permissions[]', 'read("any")');
+      form.append('permissions[]', 'update("user:' + account.$id + '")');
+      form.append('permissions[]', 'delete("user:' + account.$id + '")');
+      const upload = await fetch(ENDPOINT + '/storage/buckets/nova-ai-designs/files', {
+        method: 'POST',
+        headers: { 'X-Appwrite-Project': PROJECT_ID, 'X-Appwrite-Key': key },
+        body: form
+      });
+      const uploadBody = await upload.json().catch(() => ({}));
+      if (!upload.ok || uploadBody.$id !== fileId) {
+        error('NOVA website image upload failed: HTTP ' + upload.status);
+        return reply(res, { ok: false, code: 'SITE_IMAGE_UPLOAD_FAILED' }, 502, responseHeaders);
+      }
+      const fileUrl = ENDPOINT + '/storage/buckets/nova-ai-designs/files/' + encodeURIComponent(fileId) + '/view?project=' + encodeURIComponent(PROJECT_ID);
+      return reply(res, { ok: true, code: 'SITE_IMAGE_UPLOADED', file_url: fileUrl }, 201, responseHeaders);
+    }
 
     if (action === 'save_site_content') {
       if (String(process.env.NOVA_SITE_CONTENT_EDIT_ENABLED || 'false').toLowerCase() !== 'true') {
