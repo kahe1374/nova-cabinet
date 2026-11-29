@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" role="img" aria-labelledby="title desc">
+<title id="title">NOVA Kitchen Cabinetry</title><desc id="desc">Rose gold sculpted N emblem and NOVA wordmark.</desc>
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0d6"/><stop offset=".18" stop-color="#b87545"/><stop offset=".38" stop-color="#ffe2b5"/><stop offset=".58" stop-color="#8f4b30"/><stop offset=".78" stop-color="#f8c58f"/><stop offset="1" stop-color="#7c3d2c"/></linearGradient>
+ <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4df"/><stop offset=".45" stop-color="#d89a68"/><stop offset="1" stop-color="#7d402d"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g transform="translate(12 10)" filter="url(#glow)">
+ <circle cx="84" cy="84" r="73" fill="#080707" stroke="#6e3c2b" stroke-width="10"/>
+ <circle cx="84" cy="84" r="68" fill="none" stroke="url(#metal)" stroke-width="4"/>
+ <circle cx="84" cy="84" r="58" fill="none" stroke="#e6b487" stroke-opacity=".55" stroke-width="1.5"/>
+ <path d="M47 119V49h15l45 48V49h15v70h-14L62 70v49z" fill="url(#face)" stroke="#ffe0bd" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M47 49l15 0 45 48 15-48" fill="none" stroke="#fff0d8" stroke-opacity=".65" stroke-width="1.2"/>
+</g>
+<g transform="translate(190 0)">
+ <text x="0" y="116" font-family="Georgia, 'Times New Roman', serif" font-size="104" letter-spacing="7" fill="url(#face)" stroke="#6d3828" stroke-width="1.4" paint-order="stroke fill">NOVA</text>
+ <path d="M7 139H420" stroke="url(#metal)" stroke-width="1.5" opacity=".8"/>
+ <text x="10" y="169" font-family="Georgia, 'Times New Roman', serif" font-size="22" letter-spacing="8" fill="#e8bd98">KITCHEN CABINETRY</text>
+</g></svg>
