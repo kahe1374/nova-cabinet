@@ -2423,6 +2423,27 @@ body .hero.hero-v3 .hero-motion-stage #motionGalleryStack>.nova-auto-photo.nova-
 #nova-opening-video .nova-video-frame{position:relative;width:min(1440px,100%);height:min(76svh,780px);min-height:360px;margin:0 auto;overflow:hidden;border:1px solid rgba(226,201,155,.48);background:#10120f;box-shadow:0 24px 70px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.16);}
 #nova-opening-video video{display:block;width:100%;height:100%;object-fit:cover;background:#10120f;}
 @media(max-width:680px){#nova-opening-video{padding:82px 4% 18px;}#nova-opening-video .nova-video-frame{height:52svh;min-height:260px;max-height:520px;}}
+
+/* FIX: static glossy black marble background with natural rose-gold veins */
+html,body{background:#080909!important}
+body:before{
+ content:"";position:fixed;inset:-8%;z-index:-1;pointer-events:none;
+ background-color:#080909;
+ background-image:
+  radial-gradient(ellipse at 18% 22%,rgba(255,255,255,.055),transparent 30%),
+  radial-gradient(ellipse at 82% 72%,rgba(173,112,68,.07),transparent 35%),
+  repeating-linear-gradient(128deg,transparent 0 185px,rgba(190,132,83,.0) 188px,rgba(220,169,116,.58) 189px,rgba(255,225,184,.18) 190px,rgba(190,132,83,.0) 192px,transparent 198px 360px),
+  repeating-linear-gradient(24deg,transparent 0 260px,rgba(201,147,99,.0) 263px,rgba(206,153,106,.34) 264px,rgba(255,224,184,.12) 265px,transparent 268px 470px),
+  linear-gradient(145deg,#050606 0%,#111211 48%,#070808 100%);
+ background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;
+ opacity:1;
+}
+header,.hero,.nova-motion-gallery,.collections,.showcase,.detail-band,.process,.contact,footer{
+ background-color:transparent!important;
+ background-image:none!important;
+}
+.hero-bg{background:radial-gradient(ellipse at 24% 70%,#28221b 0%,#111211 40%,#080909 78%)!important}
+.hero:before{opacity:.7}
 </style>
 
 <style id="nova-optical-focus-field">
@@ -2514,7 +2535,7 @@ header,.site-header,.navbar,nav[aria-label]{
 </head>
 <body>
 <div class="progress" id="progress"></div><div class="grain"></div>
-<header><div class="wrap nav"><a class="brand" href="#home" aria-label="NOVA Kitchen Cabinetry"><img class="brand-logo" src="./nova-logo.svg" alt="NOVA Kitchen Cabinetry"></a><button class="menu" id="menuBtn" aria-label="منو">☰</button><nav id="nav"><a href="#about">داستان نوا</a><a href="#collections">مدل کابینت</a><a href="#showcase">تجربه بصری</a><a href="#details">جزئیات ساخت</a><a href="#gallery">گالری</a><a href="#contact">تماس</a></nav><a class="nav-action" href="#contact">مشاوره اختصاصی ↗</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home" aria-label="NOVA Cabinet"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 100 100" role="img" aria-label="NOVA monogram"><defs><linearGradient id="novaGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c9"/><stop offset=".38" stop-color="#b78a4d"/><stop offset=".68" stop-color="#f4d9a0"/><stop offset="1" stop-color="#75502c"/></linearGradient></defs><path d="M19 78V22h10l42 48V22h10v56H71L29 30v48z" fill="url(#novaGold)" stroke="#f5dfb4" stroke-width=".8" stroke-linejoin="round"/><path d="M12 87h76" stroke="url(#novaGold)" stroke-width="1.4" opacity=".75"/><path d="M19 14h62" stroke="#f5dfb4" stroke-width=".8" opacity=".5"/></svg></span><span class="brand-name"><span class="brand-letters" aria-label="NOVA"><i>N</i><i>O</i><i>V</i><i>A</i></span><small>DESIGN · CRAFT · DETAIL</small></span></a><button class="menu" id="menuBtn" aria-label="منو">☰</button><nav id="nav"><a href="#about">داستان نوا</a><a href="#collections">مدل کابینت</a><a href="#showcase">تجربه بصری</a><a href="#details">جزئیات ساخت</a><a href="#gallery">گالری</a><a href="#contact">تماس</a></nav><a class="nav-action" href="#contact">مشاوره اختصاصی ↗</a></div></header>
 <main id="home">
 <section id="nova-opening-video" aria-label="ویدیوی معرفی NOVA Cabinet">
   <div class="nova-video-frame">
