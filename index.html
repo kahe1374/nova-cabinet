@@ -2544,12 +2544,18 @@ body > main, main > section, .hero, .hero-bg, #nova-opening-video,
 <style id="nova-logo-motion-polish">
 /* Transparent-looking luxury logo treatment and independent motion accents. */
 header .brand{
-  position:relative!important;
+  position:absolute!important;
+  top:7px!important;
+  left:50%!important;
+  transform:translateX(-50%) translateY(6px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
   isolation:isolate!important;
-  margin-top:9px!important;
-  transform:translateY(6px)!important;
   overflow:visible!important;
   gap:0!important;
+  z-index:3!important;
 }
 header .brand > #nova-custom-logo{
   position:relative!important;
@@ -2560,7 +2566,7 @@ header .brand > #nova-custom-logo{
   width:auto!important;
   object-fit:contain!important;
   background:transparent!important;
-  mix-blend-mode:screen!important;
+  mix-blend-mode:normal!important;
   filter:drop-shadow(0 3px 8px rgba(0,0,0,.52)) drop-shadow(0 0 9px rgba(232,201,143,.22))!important;
   animation:nova-logo-lustre 5.8s ease-in-out infinite!important;
 }
@@ -2609,7 +2615,7 @@ header .brand::after{
   88%{transform:translateX(220%) skewX(-14deg);opacity:0}
 }
 @media(max-width:680px){
-  header .brand{margin-top:7px!important;transform:translateY(5px)!important}
+  header .brand{top:2px!important;transform:translateX(-50%) translateY(5px)!important}
   header .brand > #nova-custom-logo{height:67px!important;max-width:min(218px,55vw)!important}
   header .brand::before{width:49px;height:49px;left:2%}
 }
