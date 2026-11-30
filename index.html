@@ -2622,6 +2622,11 @@ header .brand::after{
 @media(prefers-reduced-motion:reduce){
   header .brand > #nova-custom-logo,header .brand::before,header .brand::after{animation:none!important}
 }
+
+/* Correction: never draw a second ring or sweep across the flattened logo image. */
+header .brand::before,
+header .brand::after{content:none!important;display:none!important;animation:none!important}
+header .brand > #nova-custom-logo{animation:none!important;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))!important}
 </style>
 </head>
 <body>
