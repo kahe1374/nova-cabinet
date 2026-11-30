@@ -2540,6 +2540,83 @@ body > main, main > section, .hero, .hero-bg, #nova-opening-video,
 }
 @media(max-width:760px){body{background-attachment:scroll !important;background-position:center top !important;}}
 </style>
+
+<style id="nova-logo-motion-polish">
+/* Transparent-looking luxury logo treatment and independent motion accents. */
+header .brand{
+  position:relative!important;
+  isolation:isolate!important;
+  margin-top:9px!important;
+  transform:translateY(6px)!important;
+  overflow:visible!important;
+  gap:0!important;
+}
+header .brand > #nova-custom-logo{
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  height:76px!important;
+  max-width:min(238px,48vw)!important;
+  width:auto!important;
+  object-fit:contain!important;
+  background:transparent!important;
+  mix-blend-mode:screen!important;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.52)) drop-shadow(0 0 9px rgba(232,201,143,.22))!important;
+  animation:nova-logo-lustre 5.8s ease-in-out infinite!important;
+}
+/* Slow rotating gold arc placed over the N medallion. */
+header .brand::before{
+  content:"";
+  position:absolute;
+  z-index:3;
+  left:2%;
+  top:50%;
+  width:58px;
+  height:58px;
+  border-radius:50%;
+  pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 72%,rgba(255,239,197,.95) 80%,rgba(193,161,109,.9) 86%,transparent 94% 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));
+  filter:drop-shadow(0 0 4px rgba(232,201,143,.65));
+  transform:translateY(-50%);
+  animation:nova-ring-turn 12s linear infinite;
+}
+/* A travelling highlight gives the wordmark a changing polished-metal glint. */
+header .brand::after{
+  content:"";
+  position:absolute;
+  z-index:4;
+  top:8%;
+  bottom:8%;
+  left:35%;
+  width:42%;
+  pointer-events:none;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,245,218,0) 35%,rgba(255,245,218,.72) 50%,rgba(232,201,143,.18) 58%,transparent 78%);
+  mix-blend-mode:screen;
+  filter:blur(2px);
+  transform:translateX(-150%) skewX(-14deg);
+  animation:nova-wordmark-glint 6.2s ease-in-out infinite;
+}
+@keyframes nova-ring-turn{to{transform:translateY(-50%) rotate(360deg)}}
+@keyframes nova-logo-lustre{
+  0%,100%{filter:drop-shadow(0 3px 8px rgba(0,0,0,.52)) drop-shadow(0 0 7px rgba(232,201,143,.16)) brightness(1)}
+  50%{filter:drop-shadow(0 3px 8px rgba(0,0,0,.52)) drop-shadow(0 0 15px rgba(255,224,166,.42)) brightness(1.09)}
+}
+@keyframes nova-wordmark-glint{
+  0%,56%,100%{transform:translateX(-150%) skewX(-14deg);opacity:0}
+  65%{opacity:1}
+  88%{transform:translateX(220%) skewX(-14deg);opacity:0}
+}
+@media(max-width:680px){
+  header .brand{margin-top:7px!important;transform:translateY(5px)!important}
+  header .brand > #nova-custom-logo{height:67px!important;max-width:min(218px,55vw)!important}
+  header .brand::before{width:49px;height:49px;left:2%}
+}
+@media(prefers-reduced-motion:reduce){
+  header .brand > #nova-custom-logo,header .brand::before,header .brand::after{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div class="progress" id="progress"></div><div class="grain"></div>
