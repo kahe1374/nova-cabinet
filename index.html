@@ -2506,6 +2506,40 @@ header,.hero,.nova-motion-gallery,.collections,.showcase,.detail-band,.process,.
 @media(prefers-reduced-motion:reduce){.hero.hero-v3 .nova-auto-photo,.hero.hero-v3 .nova-auto-photo img,.hero.hero-v3 .hero-content h1 .nova-word>span,.hero.hero-v3 .hero-copy,.hero.hero-v3 .hero-buttons{transition:none!important;animation:none!important;transform:none!important;filter:none!important;opacity:1!important}}
 </style>
 
+
+<style id="nova-logo-and-marble-final-fix">
+/* Header: show only the uploaded brand image; never stack the former text/monogram. */
+header .brand { display:flex !important; align-items:center !important; justify-content:center !important; gap:0 !important; }
+header .brand > #nova-custom-logo {
+  display:block !important;
+  width:auto !important;
+  height:58px !important;
+  max-width:min(190px,42vw) !important;
+  object-fit:contain !important;
+  margin:0 !important;
+  position:relative !important;
+}
+header .brand > .brand-symbol,
+header .brand > .brand-name { display:none !important; }
+/* Keep the same black / rose-gold marble texture as the site's brand background. */
+html, body {
+  background-color:#030304 !important;
+}
+body {
+  background-image:url('/assets/nova-black-rose-gold-marble.svg') !important;
+  background-position:center center !important;
+  background-size:cover !important;
+  background-repeat:no-repeat !important;
+  background-attachment:fixed !important;
+}
+body > main, main > section, .hero, .hero-bg, #nova-opening-video,
+.section, .collections, .showcase, .detail-band, .process,
+#nova-scroll-story, #nova-inspiration-gallery, .contact, footer {
+  background-color:transparent !important;
+  background-image:none !important;
+}
+@media(max-width:760px){body{background-attachment:scroll !important;background-position:center top !important;}}
+</style>
 </head>
 <body>
 <div class="progress" id="progress"></div><div class="grain"></div>
