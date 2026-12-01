@@ -2765,27 +2765,27 @@ if(headline&&!headline.dataset.novaWords){
 }
 const root=document.getElementById('motionGalleryStack');if(!root)return;
  const photos=[
-  "https://images.pexels.com/photos/36777559/pexels-photo-36777559.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/36777558/pexels-photo-36777558.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/37677516/pexels-photo-37677516.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/37153451/pexels-photo-37153451.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/36777511/pexels-photo-36777511.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/36841744/pexels-photo-36841744.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/14615701/pexels-photo-14615701.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/28753088/pexels-photo-28753088.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/39829582/pexels-photo-39829582.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/35843927/pexels-photo-35843927.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.pexels.com/photos/40624289/pexels-photo-40624289.jpeg?auto=compress&cs=tinysrgb&w=2000",
-  "https://images.unsplash.com/photo-1772567733061-f7b44c0587b0?auto=format&fit=crop&fm=jpg&q=85&w=2000",
-  "https://images.unsplash.com/photo-1769326541248-5e09a8ace25b?auto=format&fit=crop&fm=jpg&q=85&w=2000",
-  "https://images.unsplash.com/photo-1792541720725-cd7a4dfc1a64?auto=format&fit=crop&fm=jpg&q=85&w=2000",
-  "https://darymex.pl/userdata/public/assets/blog/00Czerwiec/luxury-black-kitchen-room-design-4.jpg",
-  "https://r2.archsynth.com/userfiles/uVFIT5XmAbX8uJQhGAd0td1Wr663/generations/exuKi3TEr6hwNTler4uCd"
- ];
+  'https://darymex.pl/userdata/public/assets/blog/00Czerwiec/luxury-black-kitchen-room-design-4.jpg',
+  'https://static.wixstatic.com/media/3effe4_e73f6b5c079340ed8c89800bfadef045~mv2.png/v1/fill/w_980%2Ch_653%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/3effe4_e73f6b5c079340ed8c89800bfadef045~mv2.png',
+  'https://kit-wood.com/projects/design-03-black-marble-gold-kitchen.webp',
+  'https://mir-s3-cdn-cf.behance.net/project_modules/1400_webp/1e7b93194995617.66057c85c359f.png',
+  'https://images.squarespace-cdn.com/content/v1/6507e7cbe84778154f6f2b59/ce732ebb-0da4-4bfa-b321-6d4db0cac0de/Luxurious-Modern-Kitchen-with-Statement-Stone-Slabs.jpg',
+  'https://i.pinimg.com/originals/1c/72/39/1c7239d31bf144b7e3bf3a442e470621.jpg',
+  'https://r2.archsynth.com/userfiles/uVFIT5XmAbX8uJQhGAd0td1Wr663/generations/VU15rfozX9C08UM391mBG',
+  'https://images.squarespace-cdn.com/content/v1/6275301c5c523f6fec299a29/7060043b-4cdc-412f-a826-fb7c7a4a6538/Kitchen%2Bdesign%2Bmodel%2BR3LX.png?format=1500w',
+  'https://www.italianartinterior.com/italian-kitchen-deco/images/deco-italian-kitchen.jpg',
+  'https://www.fcilondon.co.uk/site-assets/blog/content/77556/kitchen-unit-materials-investment-grade-options-for-luxury-homes.jpg',
+  'https://cdn.sanity.io/images/4li81o9s/production/e223eb5babcebadc03159b5f61b604a2d780985c-1536x1024.png?auto=format&fit=max&q=80&w=1540',
+  'https://jasqo.at/cdn/shop/files/Elegante_Kueche_mit_Marmorinsel.png?v=1773608382&width=3840',
+  'https://zicanaboutique.com/cdn/shop/articles/taj-mahal-quartzite-on-walnut-cabinets-for-luxe-interiors-3078789.png?crop=center&height=1024&v=1752163050&width=1024',
+  'https://www.hausofmarble.com/cdn/shop/files/Marble_Kitchen_--ar_7164_--v_7_1c8f5afd-9140-4d40-8e7e-9af8deb893c8_0.png?v=1764021200',
+  'https://www.fcilondon.co.uk/site-assets/blog/content/77557/when-perfect-becomes-problematic-the-handle-paradox.jpg',
+  'https://veloraprestigedesigns.com/assets/hero-custom-kitchen--kSG8mKq.png'
+ ]
  root.replaceChildren();
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
- const photoLabels=["آشپزخانه لوکس با کابینت چوبی و جزیره مرمر","آشپزخانه مدرن با چوب طبیعی و نور گرم","کابینت مدرن با سنگ مرمر و جزیره بزرگ","آشپزخانه روشن با کابینت چوبی و پنجره‌های بزرگ","آشپزخانه معاصر با جزیره مرمر و لوازم توکار","کابینت چوبی و سنگ طبیعی با نورپردازی ظریف","آشپزخانه مدرن با جزیره چوبی و سنگ روشن","آشپزخانه لوکس با ترکیب رنگ تیره و سنگ مرمر","کابینت چوبی با صفحه مرمر و نور گرم","آشپزخانه گرم و لوکس با بافت چوب و سنگ","آشپزخانه مدرن با قفسه‌های نورپردازی‌شده","آشپزخانه لوکس با جزیره مرمر و کابینت تیره","آشپزخانه نئوکلاسیک با کابینت گریژ و جزیره گردویی","رندر سه‌بعدی آشپزخانه مدرن با جزیره مرمر","آشپزخانه مشکی و گردویی با رگه‌های طلایی","رندر سه‌بعدی کابینت کرم و گردویی با سنگ مشکی"]
+ const photoLabels=["آشپزخانه لوکس مشکی با جزیره مرمر و نور طلایی","آشپزخانه گردویی با سنگ تیره و نورپردازی گرم","کابینت طوسی و چوبی با جزیره مرمر مشکی","آشپزخانه مشکی لوکس با نورپردازی سینمایی","کابینت کرم با جزیره سنگی تیره و نور مخفی","کابینت گردویی تیره با سنگ مشکی رگه‌دار","آشپزخانه مدرن با کابینت کرم و گردویی","جزیره مشکی مرمر با کابینت چوبی روشن","کابینت سفید و مشکی با جزیره چوبی","کابینت گردویی تیره با صفحه مرمر روشن","آشپزخانه لوکس گردویی با جزیره مرمر","کابینت مشکی و گردویی با سنگ طبیعی","جزیره کوارتز روشن با کابینت گردویی","آشپزخانه گردویی با جزیره مرمر سفید","کابینت قهوه‌ای تیره با صفحه سنگی روشن","آشپزخانه لوکس گردویی با نورپردازی گرم"]
  photos.forEach((src,i)=>{
   const frame=document.createElement('figure');frame.className='nova-auto-photo';frame.style.setProperty('--nova-delay',(i*55)+'ms');
   const img=document.createElement('img');img.className='nova-photo-base';img.src=src;img.alt=photoLabels[i]||'نمونه طراحی کابینت با رنگ خنثی';img.loading=i<4?'eager':'lazy';img.decoding='async';
