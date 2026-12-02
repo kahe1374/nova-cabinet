@@ -2780,12 +2780,16 @@ const root=document.getElementById('motionGalleryStack');if(!root)return;
   'https://zicanaboutique.com/cdn/shop/articles/taj-mahal-quartzite-on-walnut-cabinets-for-luxe-interiors-3078789.png?crop=center&height=1024&v=1752163050&width=1024',
   'https://www.hausofmarble.com/cdn/shop/files/Marble_Kitchen_--ar_7164_--v_7_1c8f5afd-9140-4d40-8e7e-9af8deb893c8_0.png?v=1764021200',
   'https://www.fcilondon.co.uk/site-assets/blog/content/77557/when-perfect-becomes-problematic-the-handle-paradox.jpg',
-  'https://veloraprestigedesigns.com/assets/hero-custom-kitchen--kSG8mKq.png'
+  'https://veloraprestigedesigns.com/assets/hero-custom-kitchen--kSG8mKq.png',
+  'https://images.pexels.com/photos/36777559/pexels-photo-36777559.jpeg?auto=compress&cs=tinysrgb&w=2000',
+  'https://images.pexels.com/photos/36777558/pexels-photo-36777558.jpeg?auto=compress&cs=tinysrgb&w=2000',
+  'https://images.pexels.com/photos/37677516/pexels-photo-37677516.jpeg?auto=compress&cs=tinysrgb&w=2000',
+  'https://images.pexels.com/photos/37153451/pexels-photo-37153451.jpeg?auto=compress&cs=tinysrgb&w=2000'
  ]
  root.replaceChildren();
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
- const photoLabels=["آشپزخانه لوکس مشکی با جزیره مرمر و نور طلایی","آشپزخانه گردویی با سنگ تیره و نورپردازی گرم","کابینت طوسی و چوبی با جزیره مرمر مشکی","آشپزخانه مشکی لوکس با نورپردازی سینمایی","کابینت کرم با جزیره سنگی تیره و نور مخفی","کابینت گردویی تیره با سنگ مشکی رگه‌دار","آشپزخانه مدرن با کابینت کرم و گردویی","جزیره مشکی مرمر با کابینت چوبی روشن","کابینت سفید و مشکی با جزیره چوبی","کابینت گردویی تیره با صفحه مرمر روشن","آشپزخانه لوکس گردویی با جزیره مرمر","کابینت مشکی و گردویی با سنگ طبیعی","جزیره کوارتز روشن با کابینت گردویی","آشپزخانه گردویی با جزیره مرمر سفید","کابینت قهوه‌ای تیره با صفحه سنگی روشن","آشپزخانه لوکس گردویی با نورپردازی گرم"]
+ const photoLabels=["آشپزخانه لوکس مشکی با جزیره مرمر و نور طلایی","آشپزخانه گردویی با سنگ تیره و نورپردازی گرم","کابینت طوسی و چوبی با جزیره مرمر مشکی","آشپزخانه مشکی لوکس با نورپردازی سینمایی","کابینت کرم با جزیره سنگی تیره و نور مخفی","کابینت گردویی تیره با سنگ مشکی رگه‌دار","آشپزخانه مدرن با کابینت کرم و گردویی","جزیره مشکی مرمر با کابینت چوبی روشن","کابینت سفید و مشکی با جزیره چوبی","کابینت گردویی تیره با صفحه مرمر روشن","آشپزخانه لوکس گردویی با جزیره مرمر","کابینت مشکی و گردویی با سنگ طبیعی","جزیره کوارتز روشن با کابینت گردویی","آشپزخانه گردویی با جزیره مرمر سفید","کابینت قهوه‌ای تیره با صفحه سنگی روشن","آشپزخانه لوکس گردویی با نورپردازی گرم","آشپزخانه مدرن لوکس با طراحی سنگ و چوب","آشپزخانه مدرن با جزیره و نورپردازی گرم","طراحی لوکس آشپزخانه با متریال طبیعی","آشپزخانه مدرن با کابینت و جزیره سنگی"]
  photos.forEach((src,i)=>{
   const frame=document.createElement('figure');frame.className='nova-auto-photo';frame.style.setProperty('--nova-delay',(i*55)+'ms');
   const img=document.createElement('img');img.className='nova-photo-base';img.src=src;img.alt=photoLabels[i]||'نمونه طراحی کابینت با رنگ خنثی';img.loading=i<4?'eager':'lazy';img.decoding='async';
